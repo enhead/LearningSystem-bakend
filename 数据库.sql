@@ -1,0 +1,140 @@
+drop database IntelligentSystem;
+
+create schema IntelligentSystem;
+use IntelligentSystem;
+CREATE TABLE User
+(
+    accountId VARCHAR(50) COMMENT '账号，对于学生使用学号',
+    username  VARCHAR(50) UNIQUE COMMENT '用户名，后续可用于登录，具备唯一约束',
+    password  VARCHAR(50) COMMENT '密码',
+    role      CHAR(1) COMMENT '角色：''1''表示学生，''2''表示教学管理人员',
+    PRIMARY KEY (accountId,role)
+);
+
+CREATE TABLE Student
+(
+    studentId     VARCHAR(50) PRIMARY KEY COMMENT '学号，直接就是用户的逻辑外键',
+    studentName   VARCHAR(15) COMMENT '学生姓名',
+    majorName     VARCHAR(50) COMMENT '专业名',
+    className     VARCHAR(20) COMMENT '班级，例如："软工22_1"',
+    yearOfEntry   VARCHAR(4) COMMENT '年级',
+    nowSchoolYear VARCHAR(10) COMMENT '学年，例如："2023-2024"',
+    nowTerm       CHAR(1) COMMENT '学期名，"1" 或者 "2"'
+    -- gender CHAR(1) COMMENT '性别 "1"表示男；"0"表示女', 不要了
+    -- userId INT COMMENT '逻辑外键，参考UserInfo表的accountId'
+);
+-- 课表请求可以拿到所有信息
+
+
+CREATE TABLE Teacher
+(
+    teacherId   VARCHAR(50) PRIMARY KEY COMMENT '教工号',
+    teacherName VARCHAR(15) COMMENT '教师姓名'
+);
+-- 课表中能拿到，但是实践课拿不到
+
+
+CREATE TABLE Course
+(
+    courseId               VARCHAR(50) PRIMARY KEY COMMENT '课程号ID',
+    courseName             VARCHAR(100) COMMENT '课程名称',
+    credit                 DECIMAL(4, 1) COMMENT '学分，保留1位小数',
+    courseNature           VARCHAR(5) COMMENT '课程性质名称：必修、限选、任选',
+    courseType             VARCHAR(5) COMMENT '课程标记：主修、辅修',
+    courseHoursComposition VARCHAR(50) COMMENT '课程学时组成，例如："理论:34";"理论:17,实验:34"',
+    totalClassHours        INT COMMENT '课程总学时',
+    courseCategoryName     VARCHAR(20) COMMENT '课程类别名称：全校基础课、公共基础课、任意选修课等',
+    courseOwnershipName    VARCHAR(50) COMMENT '课程归属名称，关系到教学计划'
+);
+
+-- 课表查
+
+
+CREATE TABLE TeachingClass
+(
+    teachingClassId          VARCHAR(50) PRIMARY KEY COMMENT '教学班ID',
+    teachingClassName        VARCHAR(150) COMMENT '教学班名称',
+
+    courseId                 VARCHAR(50) COMMENT '课程号ID,逻辑外键',
+    schoolYear               VARCHAR(10) COMMENT '学年名称 例如"2023-2024"',
+    termName                 CHAR(1) COMMENT '学期名称',
+    teachingClassComposition VARCHAR(100) COMMENT '教学班级组成，例如："软工22_1;软工22_2";"无";"2022"',
+    -- coreCourseFlag BOOLEAN COMMENT '专业核心课标记 本处教务系统给的是有问题的，可能后续需要人为改'
+    coreCourseFlag           BOOLEAN COMMENT '专业核心课标记，true表示是核心课，false表示不是'
+
+);
+-- 成绩表查
+
+
+CREATE TABLE Enrollment
+(
+    teachingClassId VARCHAR(50) COMMENT '教学班ID',
+    studentId       VARCHAR(50) COMMENT '学号',
+
+    examType        VARCHAR(30) COMMENT '考试性质 例如"正常考试";"补考一"',
+    -- grade CHAR(1) COMMENT '成绩',
+    grade           CHAR(10) COMMENT '成绩 一般为保留一位的浮点型；但是也可能为"缺考"',
+    schoolYear      VARCHAR(10) COMMENT '学年名 例如"2023-2024"',
+    term            CHAR(1) COMMENT '学期名称',
+    -- retakeFlag CHAR(1) COMMENT '重修标记' # 不考虑了砍掉，有点稀有
+    -- 绩点和学分绩点可根据需要计算推导
+    PRIMARY KEY (teachingClassId, studentId) COMMENT '主键由教学班ID和学号组成'
+);
+-- 成绩表都有
+
+CREATE TABLE TeachingClassSchedule
+(
+    teachingClassId VARCHAR(50) COMMENT '教学班ID 逻辑外键',
+    teacherId       VARCHAR(50) COMMENT '教工号ID 逻辑外键',
+    weekRange       VARCHAR(50) COMMENT '周次，例如："1-6周,8-16周(双)"',
+    classTime       VARCHAR(20) COMMENT '节次，例如："3-5节"',
+    -- 教学班id、教工号id、周次和节次共同构成主键?
+
+    classHourMark   VARCHAR(10) COMMENT '学时标记 例如"★"表示理论',
+    campusName      VARCHAR(50) COMMENT '校区名称',
+    venueName       VARCHAR(100) COMMENT '场地名称',
+    PRIMARY KEY (teachingClassId, teacherId, weekRange, classTime) COMMENT '主键由教学班ID、教工号ID、周次和节次组成'
+);
+-- 课表中都能查
+
+CREATE TABLE Major
+(
+    majorId   VARCHAR(50) PRIMARY KEY COMMENT '专业号ID',
+    majorName VARCHAR(50) UNIQUE COMMENT '专业名'
+);
+-- 专业信息或成绩中能查
+
+CREATE TABLE TeachingPlanInfo
+(
+    teachingPlanInfoId VARCHAR(50) PRIMARY KEY COMMENT '教学执行计划信息ID，例如："20224551";"F8010C699FE1EA26E0539FDA1EDEE66D"',
+    majorName          VARCHAR(50) COMMENT '专业名 跟上面是一样的',
+    yearOfEntry        VARCHAR(4) COMMENT '年级',
+    courseCount        int COMMENT '课程数',
+    educationSystem    VARCHAR(10) COMMENT '学制 4年；5年',
+    minimumCredits     INT COMMENT '最低学分（限选+必修+任选）'
+    -- 对于主修：任选固定为17分，必修固定按教学计划，能够推出限选
+);
+-- 专业信息中能查
+
+CREATE TABLE TeachingPlanCourseInfo
+(
+    teachingPlanCourseInfoId VARCHAR(50) PRIMARY KEY COMMENT '教学执行计划课程信息ID 例如“EA08732A56F188ACE055000000000001”',
+    courseId                 VARCHAR(50) COMMENT '课程号ID',
+    teachingPlanInfoId       VARCHAR(50) COMMENT '教学执行计划信息ID 格式跟上面差不多',
+    suggestedYear            VARCHAR(10) COMMENT '建议修读学年',
+    suggestedTerm            CHAR(1) COMMENT '建议修读学期'
+);
+-- 专业执行计划中能查
+
+-- 建立索引
+CREATE INDEX idx_teachingClassId ON TeachingClassSchedule (teachingClassId);
+CREATE INDEX idx_majorName ON TeachingPlanInfo (majorName);
+CREATE INDEX idx_teachingPlanInfoId ON TeachingPlanCourseInfo (teachingPlanInfoId);
+
+insert into User values ('202222450342','wawu','123456','1');
+
+-- 测试
+# create table test(
+#     id int primary key,
+#     name varchar(100)
+# );
