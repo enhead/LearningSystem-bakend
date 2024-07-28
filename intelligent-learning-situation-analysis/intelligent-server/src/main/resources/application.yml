@@ -49,3 +49,7 @@ intelligent:
     accessKeyId: LTAI5tL78hvtT2xBRnfWzxMb
     accessKeySecret: cWIeRdcm55f6eoPxKWh7WROZ4OXxDk
     bucketName: tlias-web-wawu
+#selenium和proxy相关配置项
+webdriver:
+  chrome:
+    driver-path: classpath:chromedriver-win64/chromedriver.exe #这里用的是类似上面mybatis的方法，配置resource中的静态资源

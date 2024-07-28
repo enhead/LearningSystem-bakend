@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class TeachingController {
     @RequestMapping("/test")
     public String test(){
+
         return "success";
     }
 
