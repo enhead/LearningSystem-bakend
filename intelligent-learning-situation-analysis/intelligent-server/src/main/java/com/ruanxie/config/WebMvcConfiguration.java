@@ -144,7 +144,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
 
         //浏览器内核（谷歌,edge,火狐）
             //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
-        //TODO 待做：放入配置文件中
+        //DONE 待做：放入配置文件中
         String browserDriver= WebDriverConstant.WEBDRIVER_CHROME_DRIVER;
         // 加载资源文件
         org.springframework.core.io.Resource resource = resourceLoader.getResource(chromeDriverProperties.getDriverPath());
@@ -168,7 +168,6 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
 //
 //        //浏览器内核（谷歌,edge,火狐）
 //        //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
-//        //TODO 待做：放入配置文件中
 //        String browserDriver="webdriver.chrome.driver";
 //        String browserURL="src/main/resources/chromedriver-win64/chromedriver.exe";
 ////        String browserURL="intelligent-learning-situation-analysis/intelligent-server/src/main/resources/chromedriver-win64/chromedriver.exe";
