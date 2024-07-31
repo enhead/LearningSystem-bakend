@@ -1,6 +1,7 @@
 package com.ruanxie;
 
 
+import com.ruanxie.utils.HuebUtil;
 import lombok.extern.slf4j.Slf4j;
 import net.lightbody.bmp.BrowserMobProxy;
 import net.lightbody.bmp.BrowserMobProxyServer;
@@ -12,16 +13,12 @@ import org.junit.jupiter.api.Test;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
-import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.remote.CapabilityType;
-import org.openqa.selenium.remote.DesiredCapabilities;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.ResourceLoader;
 
 import java.io.IOException;
-import java.util.Set;
+import java.util.Scanner;
 
 @SpringBootTest
 @Slf4j
@@ -35,7 +32,6 @@ class IntelligentServerApplicationTests {
     /**
      * 下面这个测试失败了，打算先看看能不能用selenium
      */
-
 //    @Autowired
 //    WebDriver webDriver;
 //    @Autowired
@@ -119,6 +115,7 @@ class IntelligentServerApplicationTests {
             if (requestUrl.startsWith("https://cas-443.webvpn.hueb.edu.cn/authserver/getCaptcha.htl")) {
                 System.out.println("Captcha URL: " + requestUrl);
                 // 在此处处理验证码图片，例如保存到文件
+                System.out.println(entry.getResponse().getContent().getText());
             }
         }
     }
@@ -172,6 +169,25 @@ class IntelligentServerApplicationTests {
 //        System.setProperty(browserDriver,browserURL);
         System.setProperty(browserDriver,chromeDriverPath);
         log.info(chromeDriverPath);
+    }
+
+    /**
+     * 测试抓取验证码
+     */
+    @Autowired
+    HuebUtil huebUtil;
+    @Test
+    public void testGetCapture() throws InterruptedException {
+        huebUtil.getCaptcha();
+        Thread.sleep(1000000);
+    }
+
+    @Test
+    public void testGetHuebCookie(){
+        Scanner scanner=new Scanner(System.in);
+        huebUtil.getCaptcha();
+        String cookie= huebUtil.getCookies("202222450342","2790440179wyh",scanner.next());
+        System.out.println(cookie);
     }
 
 }
