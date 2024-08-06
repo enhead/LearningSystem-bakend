@@ -8,6 +8,8 @@ import net.lightbody.bmp.BrowserMobProxy;
 import net.lightbody.bmp.BrowserMobProxyServer;
 import net.lightbody.bmp.client.ClientUtil;
 import net.lightbody.bmp.proxy.CaptureType;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
 import org.openqa.selenium.Proxy;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -18,6 +20,7 @@ import org.openqa.selenium.remote.DesiredCapabilities;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.config.annotation.*;
@@ -28,6 +31,7 @@ import springfox.documentation.service.ApiInfo;
 import springfox.documentation.spi.DocumentationType;
 import springfox.documentation.spring.web.plugins.Docket;
 
+import javax.annotation.PostConstruct;
 import java.io.File;
 import java.io.IOException;
 
@@ -114,36 +118,38 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
      * @return
      */
     @Bean
-    public ChromeOptions chromeOptions(BrowserMobProxy browserMobProxy){
+    public ChromeOptions chromeOptions(BrowserMobProxy browserMobProxy) throws IOException {
         //创建一个Selenium代理对象，这个proxy能够定义端口
         Proxy seleniumProxy= ClientUtil.createSeleniumProxy(browserMobProxy);//别导错包
         browserMobProxy.newHar();//用来记录代理过后的请求和响应
         //配置浏览器选项
         ChromeOptions chromeOptions=new ChromeOptions();
         chromeOptions.addArguments("--remote-allow-origins=*");
+        //优化一下
+        //TODO 不在打开渲染浏览器，测试时可以启动
+//        chromeOptions.addArguments("--headless"); // 无头模式:不需要渲染图形界面。
+//        chromeOptions.addArguments("--disable-gpu"); // 禁用 GPU 加速:提高兼容性和稳定性，特别是在不支持 GPU 加速的环境中。
+//        chromeOptions.addArguments("--no-sandbox"); // 禁用沙盒:解决权限问题，提高兼容性，但要注意安全性。
+//        chromeOptions.addArguments("--incognito");//无痕模式
+
         chromeOptions.setProxy(seleniumProxy);
         chromeOptions.setAcceptInsecureCerts(true);
+
         return chromeOptions;
     }
-
-    /**
-     * 根据浏览器配置选项生成浏览器对象
-     * （这里其实每次都new最好，这样能够生成多个浏览器页面，但是这里还没有这个需求，直接就至始至终用一个了）
-     * 下面那些注释是失败代码，方便以后复现
-     * 解决：相对路径出现问题，与mybatis框架一样，直接使用resource文件，避开相对路径
-     * @param chromeOptions
-     * @return
-     */
     @Autowired
     private ResourceLoader resourceLoader;
     @Autowired
     private ChromeDriverProperties chromeDriverProperties;
 
-    @Bean
-    public WebDriver webDriver(ChromeOptions chromeOptions) throws IOException {//需要其他的bean对象依赖，直接作为形参传入
-
+    /**
+     * 设置环境变量（一开始放在下面，放这里的原因是因为只需要一次，为什么这样设置具体看下面注释）
+     * @throws IOException
+     */
+    @PostConstruct
+    public void setWebDriverPath() throws IOException {
         //浏览器内核（谷歌,edge,火狐）
-            //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
+        //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
         //DONE 待做：放入配置文件中
         String browserDriver= WebDriverConstant.WEBDRIVER_CHROME_DRIVER;
         // 加载资源文件
@@ -152,42 +158,97 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
 //        String browserURL="C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe";
         // 设置 Microsoft Edge WebDriver 的路径（环境变量中）
         System.setProperty(browserDriver,chromeDriverPath);
+    }
 
+
+    //TODO 尝试：优化：使用下线程池技术
+    /**
+     * 开启一个浏览器对象(还是觉得放在线程池或者连接池中好点
+     * (能搞，但是目前就先弄一个)
+     * @param chromeOptions
+     * @return
+     * @throws IOException
+     */
+    @Bean
+    public WebDriver webDriver(ChromeOptions chromeOptions) throws IOException {
         //开启一个浏览器对象
         WebDriver webDriver=new ChromeDriver(chromeOptions);
         return webDriver;
     }
+
 //    /**
-//     * 失败代码：主要是相对路径的问题，不知道为什么用启动项时，就跑到项目的项目的最外层LeaningSystem-bakend里面?
+//     * 根据浏览器配置选项
+//     * （这里其实每次都new最好，这样能够生成多个浏览器页面，但是这里还没有这个需求，直接就至始至终用一个了）
+//     * 下面那些注释是失败代码，方便以后复现
+//     * 解决：相对路径出现问题，与mybatis框架一样，直接使用resource文件，避开相对路径
 //     * @param chromeOptions
 //     * @return
-//     * @throws IOException
 //     */
+//    @Autowired
+//    private ResourceLoader resourceLoader;
+//    @Autowired
+//    private ChromeDriverProperties chromeDriverProperties;
 //    @Bean
-//    public WebDriver webDriver(ChromeOptions chromeOptions) throws IOException {//需要其他的bean对象依赖，直接作为形参传入
-//
+////    @Scope("prototype")
+////    public void init() throws IOException {//需要其他的bean对象依赖，直接作为形参传入
+//    public WebDriver webDriver(ChromeOptions chromeOptions) throws IOException {
 //        //浏览器内核（谷歌,edge,火狐）
-//        //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
-//        String browserDriver="webdriver.chrome.driver";
-//        String browserURL="src/main/resources/chromedriver-win64/chromedriver.exe";
-////        String browserURL="intelligent-learning-situation-analysis/intelligent-server/src/main/resources/chromedriver-win64/chromedriver.exe";
+//            //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
+//        //DONE 待做：放入配置文件中
+//        String browserDriver= WebDriverConstant.WEBDRIVER_CHROME_DRIVER;
 //        // 加载资源文件
-////        org.springframework.core.io.Resource resource = resourceLoader.getResource("classpath:chromedriver-win64/chromedriver.exe");
-//
-////        String chromeDriverPath = resource.getFile().getAbsolutePath();
-//
+//        org.springframework.core.io.Resource resource = resourceLoader.getResource(chromeDriverProperties.getDriverPath());
+//        String chromeDriverPath = resource.getFile().getAbsolutePath();
 ////        String browserURL="C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe";
 //        // 设置 Microsoft Edge WebDriver 的路径（环境变量中）
-//        System.setProperty(browserDriver,browserURL);
-////        System.setProperty(browserDriver,chromeDriverPath);
+//        System.setProperty(browserDriver,chromeDriverPath);
 //
 //        //开启一个浏览器对象
 //        WebDriver webDriver=new ChromeDriver(chromeOptions);
 //        return webDriver;
 //    }
+////    /**
+////     * 失败代码：主要是相对路径的问题，不知道为什么用启动项时，就跑到项目的项目的最外层LeaningSystem-bakend里面?
+////     * @param chromeOptions
+////     * @return
+////     * @throws IOException
+////     */
+////    @Bean
+////    public WebDriver webDriver(ChromeOptions chromeOptions) throws IOException {//需要其他的bean对象依赖，直接作为形参传入
+////
+////        //浏览器内核（谷歌,edge,火狐）
+////        //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
+////        String browserDriver="webdriver.chrome.driver";
+////        String browserURL="src/main/resources/chromedriver-win64/chromedriver.exe";
+//////        String browserURL="intelligent-learning-situation-analysis/intelligent-server/src/main/resources/chromedriver-win64/chromedriver.exe";
+////        // 加载资源文件
+//////        org.springframework.core.io.Resource resource = resourceLoader.getResource("classpath:chromedriver-win64/chromedriver.exe");
+////
+//////        String chromeDriverPath = resource.getFile().getAbsolutePath();
+////
+//////        String browserURL="C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe";
+////        // 设置 Microsoft Edge WebDriver 的路径（环境变量中）
+////        System.setProperty(browserDriver,browserURL);
+//////        System.setProperty(browserDriver,chromeDriverPath);
+////
+////        //开启一个浏览器对象
+////        WebDriver webDriver=new ChromeDriver(chromeOptions);
+////        return webDriver;
+////    }
 
 
 
 
+
+    //获取河北经贸大学的https数据
+
+    /**
+     * 用来发送网络请求
+     * @return
+     */
+    @Bean
+    public CloseableHttpClient closeableHttpClient(){
+        return HttpClients.createDefault();
+    }
 
 }

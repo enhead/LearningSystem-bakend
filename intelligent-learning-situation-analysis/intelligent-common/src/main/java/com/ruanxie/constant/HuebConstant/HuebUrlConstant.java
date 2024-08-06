@@ -1,7 +1,19 @@
 package com.ruanxie.constant.HuebConstant;
 
+/**
+ * 存储河北经贸大学的各种请求路径
+ */
 public class HuebUrlConstant {
     public static final String CAPTCHA="https://cas-443.webvpn.hueb.edu.cn/authserver/getCaptcha.htl";
-    public static final String LOGIN_URL="https://cas-443.webvpn.hueb.edu.cn/authserver/login?service=https%3A%2F%2Fwebvpn.hueb.edu.cn%2Fusers%2Fauth%2Fcas%2Fcallback%3Furl";
-            //"https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html?jsdm=&_t=1711540059835";
+    public static final String LOGIN_URL=//"https://cas-443.webvpn.hueb.edu.cn/authserver/login?service=https%3A%2F%2Fjwxt.webvpn.hueb.edu.cn%2Fjwglxt%2Fxtgl%2Findex_initMenu.html%3Fjsdm%3D%26_t%3D1711540059835";
+                                            "https://cas-443.webvpn.hueb.edu.cn/authserver/login";
+    public static final String LOGOUT="https://cas-443.webvpn.hueb.edu.cn/cas/logout?service=https://webvpn.heuet.edu.cn";
+    public static final String EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM=//"https://ehall-443.webvpn.hueb.edu.cn/xs/index.html#/ServiceShow?isMobile=2&wid=1076884413272760320";
+            "https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html?jsdm=&_t=1711540059835";
+            //跳转到这个界面会自动跳转到登录界面
+
+    // 课表查询 URL
+    public static final String CLASS_SCHEDULE_QUERY_URL = "https://jwxt.webvpn.hueb.edu.cn/jwglxt/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151";
+
+
 }

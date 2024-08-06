@@ -1,5 +1,14 @@
+# TODO 这里和那个教学执行计划的专业最后写到语雀文档中
 drop database IntelligentSystem;
 
+
+# 这里暂时先不管学院（机构）和尽量跳过实验课了
+/*
+ 这里为了方便操作，像部分很简单的表，有一些不在做连接操作，而是直接存下名字，不在配合id查询了
+ 像下面专业这张表
+
+
+ */
 create schema IntelligentSystem;
 use IntelligentSystem;
 CREATE TABLE User
@@ -17,13 +26,15 @@ CREATE TABLE Student
     studentName   VARCHAR(15) COMMENT '学生姓名',
     majorName     VARCHAR(50) COMMENT '专业名',
     className     VARCHAR(20) COMMENT '班级，例如："软工22_1"',
-    yearOfEntry   VARCHAR(4) COMMENT '年级',
-    nowSchoolYear VARCHAR(10) COMMENT '学年，例如："2023-2024"',
-    nowTerm       CHAR(1) COMMENT '学期名，"1" 或者 "2"'
+    yearOfEntry   VARCHAR(4) COMMENT '年级'
+    -- nowSchoolYear VARCHAR(10) COMMENT '学年，例如："2023-2024"',
+    -- nowTerm       CHAR(1) COMMENT '学期名，"1" 或者 "2"'
+    # 这里发现这个没有什么意义，设为全局参数就行
     -- gender CHAR(1) COMMENT '性别 "1"表示男；"0"表示女', 不要了
     -- userId INT COMMENT '逻辑外键，参考UserInfo表的accountId'
 );
 -- 课表请求可以拿到所有信息
+-- 如果需要机构id还需要从成绩表中获取
 
 
 CREATE TABLE Teacher
@@ -33,21 +44,22 @@ CREATE TABLE Teacher
 );
 -- 课表中能拿到，但是实践课拿不到
 
-
-CREATE TABLE Course
-(
+CREATE TABLE Course (
     courseId               VARCHAR(50) PRIMARY KEY COMMENT '课程号ID',
     courseName             VARCHAR(100) COMMENT '课程名称',
-    credit                 DECIMAL(4, 1) COMMENT '学分，保留1位小数',
+    credit                 FLOAT COMMENT '学分，保留1位小数',
     courseNature           VARCHAR(5) COMMENT '课程性质名称：必修、限选、任选',
     courseType             VARCHAR(5) COMMENT '课程标记：主修、辅修',
-    courseHoursComposition VARCHAR(50) COMMENT '课程学时组成，例如："理论:34";"理论:17,实验:34"',
-    totalClassHours        INT COMMENT '课程总学时',
     courseCategoryName     VARCHAR(20) COMMENT '课程类别名称：全校基础课、公共基础课、任意选修课等',
-    courseOwnershipName    VARCHAR(50) COMMENT '课程归属名称，关系到教学计划'
+    courseOwnershipName    VARCHAR(50) COMMENT '课程归属名称，关系到教学计划',
+    totalLabHours          INT COMMENT '实验总学时',
+    totalTheoryHours       INT COMMENT '理论总学时',
+    totalPracticeHours     INT COMMENT '实践总学时'
 );
+# 课程总学时和组成可以推出来
 
--- 课表查
+-- (课表能查)(发现会有点问题，实践课记录不了)
+-- 最终打算大部分字段：在教学执行计划的课程信息中查，然后课程归属在成绩表中查
 
 
 CREATE TABLE TeachingClass
@@ -56,12 +68,10 @@ CREATE TABLE TeachingClass
     teachingClassName        VARCHAR(150) COMMENT '教学班名称',
 
     courseId                 VARCHAR(50) COMMENT '课程号ID,逻辑外键',
-    schoolYear               VARCHAR(10) COMMENT '学年名称 例如"2023-2024"',
-    termName                 CHAR(1) COMMENT '学期名称',
-    teachingClassComposition VARCHAR(100) COMMENT '教学班级组成，例如："软工22_1;软工22_2";"无";"2022"',
-    -- coreCourseFlag BOOLEAN COMMENT '专业核心课标记 本处教务系统给的是有问题的，可能后续需要人为改'
-    coreCourseFlag           BOOLEAN COMMENT '专业核心课标记，true表示是核心课，false表示不是'
-
+    -- schoolYear               VARCHAR(10) COMMENT '学年名称 例如"2023-2024"',# 这里会跟下面有点冗余了
+    -- termName                 CHAR(1) COMMENT '学期名称',
+    # 这里感觉修读那边已经有了，这里的学年和学期名感觉不是特别有必要
+    teachingClassComposition VARCHAR(100) COMMENT '教学班级组成，例如："软工22_1;软工22_2";"无";"2022"'
 );
 -- 成绩表查
 
@@ -122,7 +132,11 @@ CREATE TABLE TeachingPlanCourseInfo
     courseId                 VARCHAR(50) COMMENT '课程号ID',
     teachingPlanInfoId       VARCHAR(50) COMMENT '教学执行计划信息ID 格式跟上面差不多',
     suggestedYear            VARCHAR(10) COMMENT '建议修读学年',
-    suggestedTerm            CHAR(1) COMMENT '建议修读学期'
+    suggestedTerm            CHAR(1) COMMENT '建议修读学期',
+
+        -- coreCourseFlag BOOLEAN COMMENT '专业核心课标记 本处教务系统给的是有问题的，可能后续需要人为改'
+    coreCourseFlag           BOOLEAN COMMENT '专业核心课标记，true表示是核心课，false表示不是'
+        -- 最终决定放在这里
 );
 -- 专业执行计划中能查
 

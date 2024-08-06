@@ -1,5 +1,8 @@
 package com.ruanxie.constant.HuebConstant;
 
+/**
+ * 登录界面表单的组件的xpath位置
+ */
 public class HuebLoginFormXpathConstant {
     public static final String CAPTCHA_XPATH = "//*[@id=\"captcha\"]";
     public static final String USERNAME_XPATH = "//*[@id=\"username\"]";

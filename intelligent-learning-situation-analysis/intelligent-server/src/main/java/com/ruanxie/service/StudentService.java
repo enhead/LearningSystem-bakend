@@ -1,0 +1,44 @@
+package com.ruanxie.service;
+
+import com.ruanxie.dto.student.StudentHuebImportDTO;
+import com.ruanxie.json.jsonconverter.StudentJsonConverter;
+
+public interface StudentService {
+
+    /**
+     * 获取到河北经贸大学的验证码
+     * @return
+     */
+    String getHuebCaptcha();
+
+    /**
+     * 获取到河北经贸大学当前登录的cookie
+     * @return
+     */
+    String getHuebCookie(StudentHuebImportDTO studentHuebImportDTO);
+
+
+    /**
+     * 通过cookie，发起各种网络请求，获取到官网中的各种数据
+     * @param huebCookie
+     */
+    void huebImportAllData(String huebCookie);
+
+    /**
+     * 导入学生基本信息
+     *
+     * @param huebCookie
+     * @return
+     */
+    StudentJsonConverter huebImportStudentData(String huebCookie);
+
+    /**
+     * 导入专业的教学执行计划所有的课程信息和计划(必修+选修)
+     *
+     * @param huebCookie
+     * @param majorId
+     */
+    void huebImportAllMajorCourceAndPlan(String huebCookie, String majorId);
+
+
+}

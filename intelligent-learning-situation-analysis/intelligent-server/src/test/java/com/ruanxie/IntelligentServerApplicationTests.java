@@ -1,6 +1,5 @@
 package com.ruanxie;
 
-
 import com.ruanxie.utils.HuebUtil;
 import lombok.extern.slf4j.Slf4j;
 import net.lightbody.bmp.BrowserMobProxy;
@@ -13,8 +12,12 @@ import org.junit.jupiter.api.Test;
 import org.openqa.selenium.*;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.io.ResourceLoader;
 
 import java.io.IOException;
@@ -36,6 +39,8 @@ class IntelligentServerApplicationTests {
 //    WebDriver webDriver;
 //    @Autowired
 //    BrowserMobProxy browserMobProxy;
+//    @Autowired
+//    ChromeOptions chromeOptions;
 //    @Test
 //    void testSelenium(){
 ////        webDriver.get("https://blog.csdn.net/weixin_44627014/article/details/140064313");
@@ -176,18 +181,232 @@ class IntelligentServerApplicationTests {
      */
     @Autowired
     HuebUtil huebUtil;
+    @Autowired
+    HuebUtil huebUtil1;
     @Test
     public void testGetCapture() throws InterruptedException {
         huebUtil.getCaptcha();
-        Thread.sleep(1000000);
+        Thread.sleep(100000);
     }
-
+    @Autowired
+    private ApplicationContext applicationContext;
     @Test
-    public void testGetHuebCookie(){
+    public void testGetHuebCookie() throws InterruptedException {
         Scanner scanner=new Scanner(System.in);
         huebUtil.getCaptcha();
+
         String cookie= huebUtil.getCookies("202222450342","2790440179wyh",scanner.next());
         System.out.println(cookie);
+//        huebUtil.getWebDriver().get("https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html?jsdm=&_t=1722604497339");
+//        Thread.sleep(100000);
+//        huebUtil.getWebDriver().manage().deleteAllCookies();//deleteAllCookies();
+        // 清除本地存储
+//        webDriver.executeScript("window.localStorage.clear();");
+//        webDriver.executeScript("window.sessionStorage.clear();");
+        // 清除LocalStorage
+//        ((JavascriptExecutor) webDriver).executeScript("window.localStorage.clear();");
+
+// 清除SessionStorage
+//        ((JavascriptExecutor) webDriver).executeScript("window.sessionStorage.clear();");
+        // 刷新页面以查看是否仍然保持登录状态
+//        webDriver.navigate().refresh();
+
+        //获取上下文
+//        DefaultListableBeanFactory defaultListableBeanFactory =
+//                (DefaultListableBeanFactory)applicationContext.getAutowireCapableBeanFactory();
+        //销毁指定实例 execute是上文注解过的实例名称 name="execute"
+//        defaultListableBeanFactory.destroyBean("webDriver");
+//        defaultListableBeanFactory.registerBeanDefinition("webDriver",webDriver);
+
+//        webDriver=defaultListableBeanFactory.getBean(WebDriver.class);
+//        webDriver.get("https://cas-443.webvpn.hueb.edu.cn/authserver/login");
+//        huebUtil.getWebDriver().get("data:,");
+        //TODO 探究：这里不知道为什么，删除cookie   ，再次刷新就会恢复，有时候使用退出登录请求也无法退出
+//        huebUtil.getWebDriver().get("https://cas-443.webvpn.hueb.edu.cn/cas/logout?service=https://webvpn.heuet.edu.cn");
+//        huebUtil.getWebDriver().get("https://jwxt.webvpn.hueb.edu.cn/jwglxt/logout?t=1722649064939&login_type=");
+//        huebUtil.getWebDriver().navigate().refresh();
+//        System.out.println(huebUtil.getWebDriver().manage().getCookies());
+//        WebDriver webDriver1=new ChromeDriver(chromeOptions);
+//        webDriver1.get("https://cas-443.webvpn.hueb.edu.cn/authserver/login?service=https%3A%2F%2Fwebvpn.hueb.edu.cn%2Fusers%2Fauth%2Fcas%2Fcallback%3Furl");
+//        huebUtil.getWebDriver().get("https://cas-443.webvpn.hueb.edu.cn/authserver/login?service=https%3A%2F%2Fwebvpn.hueb.edu.cn%2Fusers%2Fauth%2Fcas%2Fcallback%3Furl");
+//        cookie= huebUtil.getCookies("202222450342","zhang1129",scanner.next());
+//        System.out.println(cookie);
+//        huebUtil.getCaptcha();
+//        huebUtil.getWebDriver().get("https://cas-443.webvpn.hueb.edu.cn/authserver/login?service=https%3A%2F%2Fwebvpn.hueb.edu.cn%2Fusers%2Fauth%2Fcas%2Fcallback%3Furl");
+        scanner.next();//阻塞一下线程
+
     }
 
+
 }
+
+
+
+
+
+//TODO 有时间：为每个登录的用户创建自己的浏览器
+/*
+对，你需要确保在用户登录成功时，将 `userId` 存储在 `HttpSession` 中，以便在会话销毁时能够正确清理 `WebDriver` 实例。
+
+### 修改登录接口
+
+在登录接口中，除了存储 `WebDriver` 实例外，还需要将 `userId` 存储在 `HttpSession` 中：
+
+```java
+@PostMapping("/login")
+@ApiOperation("登录")
+public Result<UserLoginVO> login(@RequestBody UserLoginDTO userLoginDTO, HttpSession session) {
+    log.info("用户登录：{}", userLoginDTO);
+    User user = userService.login(userLoginDTO);
+
+    // 生成 JWT 令牌
+    Map<String, Object> claims = new HashMap<>();
+    claims.put(JwtClaimsConstant.accountId, user.getAccountId());
+    claims.put(JwtClaimsConstant.role, user.getRole());
+    String token = JwtUtil.createJWT(
+            jwtProperties.getAdminSecretKey(),
+            jwtProperties.getAdminTtl(),
+            claims);
+    log.info("jwt令牌生成成功：{}", token);
+
+    UserLoginVO userLoginVO = new UserLoginVO();
+    BeanUtils.copyProperties(user, userLoginVO);
+    userLoginVO.setToken(token);
+
+    // 存储 userId 和 WebDriver 实例到 session
+    session.setAttribute("userId", user.getAccountId());
+    try {
+        WebDriver webDriver = webDriverManager.createWebDriverForUser(user.getAccountId());
+        session.setAttribute("webDriver", webDriver);
+    } catch (IOException e) {
+        e.printStackTrace();
+        return Result.failure("Failed to create WebDriver");
+    }
+
+    return Result.success(userLoginVO);
+}
+```
+
+### 修改 `SessionListener`
+
+确保 `SessionListener` 能够获取到 `userId` 并清理 `WebDriver` 实例：
+
+```java
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.servlet.http.HttpSessionEvent;
+import javax.servlet.http.HttpSessionListener;
+
+@Component
+public class SessionListener implements HttpSessionListener {
+
+    @Autowired
+    private WebDriverManager webDriverManager;
+
+    @Override
+    public void sessionDestroyed(HttpSessionEvent se) {
+        String userId = (String) se.getSession().getAttribute("userId");
+        if (userId != null) {
+            webDriverManager.removeWebDriverForUser(userId);
+        }
+    }
+}
+```
+
+### 完整的 `WebDriverManager` 和 `WebDriverFactory`
+
+确保 `WebDriverManager` 和 `WebDriverFactory` 实现正确：
+
+```java
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+@Component
+public class WebDriverManager {
+
+    @Autowired
+    private WebDriverFactory webDriverFactory;
+    @Autowired
+    private ChromeOptions chromeOptions;
+
+    private Map<String, WebDriver> userWebDrivers = new HashMap<>();
+
+    public WebDriver createWebDriverForUser(String userId) throws IOException {
+        WebDriver webDriver = userWebDrivers.get(userId);
+        if (webDriver == null) {
+            webDriver = webDriverFactory.createWebDriver(chromeOptions);
+            userWebDrivers.put(userId, webDriver);
+        }
+        return webDriver;
+    }
+
+    public WebDriver getWebDriverForUser(String userId) {
+        return userWebDrivers.get(userId);
+    }
+
+    public void removeWebDriverForUser(String userId) {
+        WebDriver webDriver = userWebDrivers.remove(userId);
+        if (webDriver != null) {
+            webDriver.quit();
+        }
+    }
+}
+```
+
+```java
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component
+public class WebDriverFactory {
+
+    @Autowired
+    private ResourceLoader resourceLoader;
+    @Autowired
+    private ChromeDriverProperties chromeDriverProperties;
+
+    public WebDriver createWebDriver(ChromeOptions chromeOptions) throws IOException {
+        // 加载资源文件
+        org.springframework.core.io.Resource resource = resourceLoader.getResource(chromeDriverProperties.getDriverPath());
+        String chromeDriverPath = resource.getFile().getAbsolutePath();
+        // 设置 ChromeDriver 路径
+        System.setProperty(WebDriverConstant.WEBDRIVER_CHROME_DRIVER, chromeDriverPath);
+
+        // 创建 WebDriver 实例
+        return new ChromeDriver(chromeOptions);
+    }
+}
+```
+
+### 确保配置类
+
+确保配置类注册 `SessionListener`：
+
+```java
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import javax.servlet.http.HttpSessionListener;
+
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public HttpSessionListener httpSessionListener() {
+        return new SessionListener();
+    }
+}
+```
+
+这样每个用户登录时都会创建一个 `WebDriver` 实例，并将其与用户会话关联。在会话结束时，将清理该用户的 `WebDriver` 实例。
+ */
