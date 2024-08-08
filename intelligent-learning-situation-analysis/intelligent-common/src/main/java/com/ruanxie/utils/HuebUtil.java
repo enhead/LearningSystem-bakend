@@ -260,7 +260,7 @@ public class HuebUtil {
         WebElement submitWebElement = webDriver.findElement(new By.ByXPath(HuebLoginFormXpathConstant.SUBMIT_XPATH));
                                         //(new By.ByXPath("//*[@id=\"login_submit\"]"));
         submitWebElement.click();
-
+        webDriver.get(HuebUrlConstant.EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM);
         return changeCoookies();
     }
 

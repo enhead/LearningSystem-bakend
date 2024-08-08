@@ -9,7 +9,7 @@ public class HuebUrlConstant {
                                             "https://cas-443.webvpn.hueb.edu.cn/authserver/login";
     public static final String LOGOUT="https://cas-443.webvpn.hueb.edu.cn/cas/logout?service=https://webvpn.heuet.edu.cn";
     public static final String EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM=//"https://ehall-443.webvpn.hueb.edu.cn/xs/index.html#/ServiceShow?isMobile=2&wid=1076884413272760320";
-            "https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html?jsdm=&_t=1711540059835";
+            "https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html";
             //跳转到这个界面会自动跳转到登录界面
 
     // 课表查询 URL
