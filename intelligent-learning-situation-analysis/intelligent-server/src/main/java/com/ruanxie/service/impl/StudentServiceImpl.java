@@ -1,7 +1,10 @@
 package com.ruanxie.service.impl;
 
 import com.ruanxie.dto.student.StudentHuebImportDTO;
+import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
+import com.ruanxie.entity.Teachingplancourseinfo;
+import com.ruanxie.entity.Teachingplaninfo;
 import com.ruanxie.json.jsonconverter.StudentJsonConverter;
 import com.ruanxie.mapper.StudentMapper;
 import com.ruanxie.service.StudentService;
@@ -38,7 +41,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public String getHuebCookie(StudentHuebImportDTO studentHuebImportDTO) {
         String huebCookie = huebUtil.getCookies(studentHuebImportDTO.getStudentId(), studentHuebImportDTO.getPassword(), studentHuebImportDTO.getCaptcha());
-
+        log.info(huebCookie);
         return huebCookie;
     }
 
@@ -77,7 +80,7 @@ public class StudentServiceImpl implements StudentService {
         //        studentMapper.save(student);
 
         //TODO 参考：有重复数据：https://segmentfault.com/a/1190000039912996
-
+        studentMapper.saveStudent(student);
 
         return studentJsonConverter;
     }
@@ -93,5 +96,40 @@ public class StudentServiceImpl implements StudentService {
 
     }
 
+    /**
+     * 插入学生信息
+     * @param student
+     */
+    @Override
+    public void save(Student student) {
+        studentMapper.saveStudent(student);
+    }
+
+    /**
+     * 插入教学执行计划课程信息
+     * @param teachingplancourseinfo
+     */
+    @Override
+    public void save(Teachingplancourseinfo teachingplancourseinfo) {
+        studentMapper.saveTeachingplancourseinfo(teachingplancourseinfo);
+    }
+
+    /**
+     * 插入教学执行计划信息
+     * @param teachingplaninfo
+     */
+    @Override
+    public void save(Teachingplaninfo teachingplaninfo) {
+        studentMapper.saveTeachingplaninfo(teachingplaninfo);
+    }
+
+    /**
+     * 插入课程信息
+     * @param course
+     */
+    @Override
+    public void save(Course course) {
+        studentMapper.saveCourse(course);
+    }
 
 }
