@@ -1,6 +1,10 @@
 package com.ruanxie.service;
 
 import com.ruanxie.dto.student.StudentHuebImportDTO;
+import com.ruanxie.entity.Course;
+import com.ruanxie.entity.Student;
+import com.ruanxie.entity.Teachingplancourseinfo;
+import com.ruanxie.entity.Teachingplaninfo;
 import com.ruanxie.json.jsonconverter.StudentJsonConverter;
 
 public interface StudentService {
@@ -40,5 +44,27 @@ public interface StudentService {
      */
     void huebImportAllMajorCourceAndPlan(String huebCookie, String majorId);
 
+    /**
+     * 插入课程信息
+     * @param course
+     */
+    void save(Course course);
 
+    /**
+     * 插入学生信息
+     * @param student
+     */
+    void save(Student student);
+
+    /**
+     * 插入教学执行计划课程信息
+     * @param teachingplancourseinfo
+     */
+    void save(Teachingplancourseinfo teachingplancourseinfo);
+
+    /**
+     * 插入教学执行计划信息
+     * @param teachingplaninfo
+     */
+    void save(Teachingplaninfo teachingplaninfo);
 }
