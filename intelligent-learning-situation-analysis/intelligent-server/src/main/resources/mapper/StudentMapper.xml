@@ -1,5 +1,43 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.ruanxie.mapper.StudentMapper">
-
+    <insert id="saveStudent" parameterType="com.ruanxie.entity.Student">
+        insert into student (studentId, studentName, majorName, className, yearOfEntry) values 
+        (#{studentId},#{studentName},#{majorName},#{className},#{yearOfEntry})
+        on duplicate key
+            update studentId=studentId
+#                              studentName=studentName,
+#                              majorName=majorName,
+#                              className=className,
+#                              yearOfEntry=yearOfEntry
+    </insert>
+    
+    <insert id="saveCourse" parameterType="com.ruanxie.entity.Course">
+        insert into course (courseId, courseName, credit, courseNature, courseType, courseCategoryName, courseOwnershipName, totalLabHours, totalTheoryHours, totalPracticeHours) values
+         (#{courseId}, #{courseName}, #{credit}, #{courseNature}, #{courseType}, #{courseCategoryName}, #{courseOwnershipName}, #{totalLabHours}, #{totalTheoryHours}, #{totalPracticeHours})
+        on duplicate key
+            update courseId=courseId
+#                    courseName=courseName,
+#                    credit=credit,
+#                    courseNature=courseNature,
+#                    courseType=courseType,
+#                    courseCategoryName=courseCategoryName,
+#                    courseOwnershipName=courseOwnershipName,
+#                    totalLabHours=totalLabHours,
+#                    totalTheoryHours=totalTheoryHours,
+#                    totalPracticeHours=totalPracticeHours
+    </insert>
+    <insert id="saveTeachingplaninfo" parameterType="com.ruanxie.entity.Teachingplaninfo">
+        insert into TeachingPlanInfo (teachingPlanInfoId, majorName, yearOfEntry, courseCount, educationSystem, minimumCredits) values
+        (#{teachingPlanInfoId}, #{majorName}, #{yearOfEntry}, #{courseCount}, #{educationSystem}, #{minimumCredits})
+        on duplicate key
+            update teachingPlanInfoId=teachingPlanInfoId
+    </insert>
+    <insert id="saveTeachingplancourseinfo" parameterType="com.ruanxie.entity.Teachingplancourseinfo">
+        insert into TeachingPlanCourseInfo (teachingPlanCourseInfoId, courseId, teachingPlanInfoId, suggestedYear, suggestedTerm, coreCourseFlag) values
+        (#{teachingPlanCourseInfoId}, #{courseId}, #{teachingPlanInfoId}, #{suggestedYear}, #{suggestedTerm}, #{coreCourseFlag})
+        on duplicate key
+            update teachingPlanCourseInfoId=teachingPlanCourseInfoId
+    </insert>
 </mapper>
+

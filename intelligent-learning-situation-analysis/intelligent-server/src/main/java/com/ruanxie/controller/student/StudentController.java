@@ -1,6 +1,8 @@
 package com.ruanxie.controller.student;
 
 import com.ruanxie.dto.student.StudentHuebImportDTO;
+import com.ruanxie.entity.Course;
+import com.ruanxie.entity.Student;
 import com.ruanxie.result.Result;
 import com.ruanxie.service.StudentService;
 import com.ruanxie.vo.student.StudenGetHuebCaptchaVO;
@@ -50,7 +52,7 @@ public class StudentController {
         StudentHuebImportVO studentHuebImportVO=new StudentHuebImportVO(huebCookie);
 
         //TODO 导入教务系统的所有数据，暂时先放在这里，后续也能分下模块
-        studentService.huebImportAllData(huebCookie);
+//        studentService.huebImportAllData(huebCookie);
 
         return Result.success(studentHuebImportVO);
     }
@@ -58,15 +60,7 @@ public class StudentController {
 
     @Autowired
     WebDriver webDriver;
-    /**
-     * 测试，不重要
-     * @return
-     */
-    @RequestMapping("/test")
-    public String test(){
-        webDriver.get("https://example.com/");
-        return "success";
-    }
+
 
 
 
