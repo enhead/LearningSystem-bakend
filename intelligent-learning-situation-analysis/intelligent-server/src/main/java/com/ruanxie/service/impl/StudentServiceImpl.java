@@ -5,7 +5,7 @@ import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.Teachingplancourseinfo;
 import com.ruanxie.entity.Teachingplaninfo;
-import com.ruanxie.json.jsonconverter.StudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
 import com.ruanxie.mapper.StudentMapper;
 import com.ruanxie.service.StudentService;
 import com.ruanxie.utils.HuebUtil;
@@ -41,7 +41,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public String getHuebCookie(StudentHuebImportDTO studentHuebImportDTO) {
         String huebCookie = huebUtil.getCookies(studentHuebImportDTO.getStudentId(), studentHuebImportDTO.getPassword(), studentHuebImportDTO.getCaptcha());
-        log.info(huebCookie);
+
         return huebCookie;
     }
 
@@ -52,8 +52,8 @@ public class StudentServiceImpl implements StudentService {
      */
     @Override
     public void huebImportAllData(String huebCookie) {
-        StudentJsonConverter studentJsonConverter=huebImportStudentData(huebCookie);
-        huebImportAllMajorCourceAndPlan(huebCookie , studentJsonConverter.getMajorId());
+        HuebStudentJsonConverter huebStudentJsonConverter=huebImportStudentData(huebCookie);
+//        huebImportAllMajorCourceAndPlan(huebCookie , huebStudentJsonConverter.getMajorId());
 
     }
 
@@ -64,29 +64,30 @@ public class StudentServiceImpl implements StudentService {
      * @return
      */
     @Override
-    public StudentJsonConverter huebImportStudentData(String huebCookie) {
+    public HuebStudentJsonConverter huebImportStudentData(String huebCookie) {
         //保存下学生的信息
-        StudentJsonConverter studentJsonConverter= null;
+        HuebStudentJsonConverter huebStudentJsonConverter= null;
         try {
-            studentJsonConverter = huebUtil.getStudent(huebCookie);
+            huebStudentJsonConverter = huebUtil.getHuebStudentJsonConverter(huebCookie);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        log.info("获取到的学生信息:{}",studentJsonConverter);
+        log.info("获取到的学生信息:{}",huebStudentJsonConverter);
         Student student=new Student();
-        BeanUtils.copyProperties(studentJsonConverter,student);
+        BeanUtils.copyProperties(huebStudentJsonConverter,student);
 
-        //TODO 完成：将student(学生信息)保存到数据库中
-        //        studentMapper.save(student);
-
-        //TODO 参考：有重复数据：https://segmentfault.com/a/1190000039912996
+        //完成：将student(学生信息)保存到数据库中
         studentMapper.saveStudent(student);
 
-        return studentJsonConverter;
+        //TODO 参考：有重复数据：https://segmentfault.com/a/1190000039912996
+
+
+        return huebStudentJsonConverter;
     }
 
     /**
      * 导入专业的教学执行计划所有的课程信息和计划(必修+限选)
+     * (这里直接就一起导入了)
      *
      * @param huebCookie
      * @param majorId

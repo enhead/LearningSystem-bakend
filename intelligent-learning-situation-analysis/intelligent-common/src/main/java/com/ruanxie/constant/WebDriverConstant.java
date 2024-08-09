@@ -5,4 +5,5 @@ package com.ruanxie.constant;
  */
 public class WebDriverConstant {
     public static final String WEBDRIVER_CHROME_DRIVER = "webdriver.chrome.driver";
+    public static final String WEBDRIVER_EDGE_DRIVER="webdriver.edge.driver";
 }

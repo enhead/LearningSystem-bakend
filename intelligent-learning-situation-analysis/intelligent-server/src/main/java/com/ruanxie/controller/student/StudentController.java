@@ -52,7 +52,7 @@ public class StudentController {
         StudentHuebImportVO studentHuebImportVO=new StudentHuebImportVO(huebCookie);
 
         //TODO 导入教务系统的所有数据，暂时先放在这里，后续也能分下模块
-//        studentService.huebImportAllData(huebCookie);
+        studentService.huebImportAllData(huebCookie);
 
         return Result.success(studentHuebImportVO);
     }

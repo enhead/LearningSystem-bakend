@@ -2,7 +2,7 @@ package com.ruanxie.config;
 
 import com.ruanxie.constant.WebDriverConstant;
 import com.ruanxie.interceptor.JwtTokenUserInterceptor;
-import com.ruanxie.properties.ChromeDriverProperties;
+import com.ruanxie.properties.WebDriverProperties;
 import lombok.extern.slf4j.Slf4j;
 import net.lightbody.bmp.BrowserMobProxy;
 import net.lightbody.bmp.BrowserMobProxyServer;
@@ -15,14 +15,10 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
-import org.openqa.selenium.remote.CapabilityType;
-import org.openqa.selenium.remote.DesiredCapabilities;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Scope;
 import org.springframework.core.io.ResourceLoader;
-import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.config.annotation.*;
 import springfox.documentation.builders.ApiInfoBuilder;
 import springfox.documentation.builders.PathSelectors;
@@ -32,7 +28,6 @@ import springfox.documentation.spi.DocumentationType;
 import springfox.documentation.spring.web.plugins.Docket;
 
 import javax.annotation.PostConstruct;
-import java.io.File;
 import java.io.IOException;
 
 /**
@@ -140,7 +135,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
     @Autowired
     private ResourceLoader resourceLoader;
     @Autowired
-    private ChromeDriverProperties chromeDriverProperties;
+    private WebDriverProperties webDriverProperties;
 
     /**
      * 设置环境变量（一开始放在下面，放这里的原因是因为只需要一次，为什么这样设置具体看下面注释）
@@ -151,13 +146,20 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         //浏览器内核（谷歌,edge,火狐）
         //这里因为有多个浏览器，这里就用edge了,理论上是可以配置多个的
         //DONE 待做：放入配置文件中
-        String browserDriver= WebDriverConstant.WEBDRIVER_CHROME_DRIVER;
+
         // 加载资源文件
-        org.springframework.core.io.Resource resource = resourceLoader.getResource(chromeDriverProperties.getDriverPath());
+        org.springframework.core.io.Resource resource = resourceLoader.getResource(webDriverProperties.getChrome().getDriverPath());
         String chromeDriverPath = resource.getFile().getAbsolutePath();
 //        String browserURL="C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe";
         // 设置 Microsoft Edge WebDriver 的路径（环境变量中）
+        String browserDriver= WebDriverConstant.WEBDRIVER_CHROME_DRIVER;
         System.setProperty(browserDriver,chromeDriverPath);
+
+        //配置下edge的
+        browserDriver=WebDriverConstant.WEBDRIVER_EDGE_DRIVER;
+        resource=resourceLoader.getResource(webDriverProperties.getEdge().getDriverPath());
+        String edgeDriverPath=resource.getFile().getAbsolutePath();
+        System.setProperty(browserDriver,edgeDriverPath);
     }
 
 
@@ -172,7 +174,13 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
     @Bean
     public WebDriver webDriver(ChromeOptions chromeOptions) throws IOException {
         //开启一个浏览器对象
-        WebDriver webDriver=new ChromeDriver(chromeOptions);
+        //TODO 选择：下面这条语句是谷歌的，感觉可以通过简单工厂再配置文件中选择
+        //          如果使用的是edge代码还没完成完善好
+//        WebDriver webDriver=new ChromeDriver(chromeOptions);
+
+        //服啦，用edge更快
+        //        System.setProperty("webdriver.edge.driver","C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe");
+        WebDriver webDriver=new EdgeDriver(chromeOptions);
         return webDriver;
     }
 

@@ -9,11 +9,16 @@ public class HuebUrlConstant {
                                             "https://cas-443.webvpn.hueb.edu.cn/authserver/login";
     public static final String LOGOUT="https://cas-443.webvpn.hueb.edu.cn/cas/logout?service=https://webvpn.heuet.edu.cn";
     public static final String EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM=//"https://ehall-443.webvpn.hueb.edu.cn/xs/index.html#/ServiceShow?isMobile=2&wid=1076884413272760320";
-            "https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html";
-            //跳转到这个界面会自动跳转到登录界面
+//            "https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html?jsdm=&_t=1711540059835";//发现是我自己独有的
+    "https://jwxt.webvpn.hueb.edu.cn/jwglxt/xtgl/index_initMenu.html";//这里修改成这个
+
+            //跳转到这个界面会自动跳转到登录界面，但是有个缺点就是登录成功后，没法再次登录
 
     // 课表查询 URL
-    public static final String CLASS_SCHEDULE_QUERY_URL = "https://jwxt.webvpn.hueb.edu.cn/jwglxt/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151";
+    public static final String CLASS_SCHEDULE_URL = "https://jwxt.webvpn.hueb.edu.cn/jwglxt/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151";
+
+    //教学执行计划的专业URL
+    public static final String TEACHING_PLAN_INFO_URL="https://jwxt.webvpn.hueb.edu.cn/jwglxt/jxzxjhgl/jxzxjhck_cxJxzxjhckIndex.html?doType=query&gnmkdm=N153540";
 
 
 }

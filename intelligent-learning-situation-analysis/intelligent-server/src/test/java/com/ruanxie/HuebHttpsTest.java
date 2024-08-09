@@ -1,9 +1,14 @@
 package com.ruanxie;
 
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.ruanxie.json.jsonconverter.StudentJsonConverter;
+import com.ruanxie.constant.HuebConstant.HuebResponseJsonConstant;
+import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 import com.ruanxie.properties.CollegeProperties;
+import com.ruanxie.properties.WebDriverProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -74,8 +79,26 @@ public class HuebHttpsTest {
 
         //处理成类
         JSONObject jsonObject= JSONObject.parseObject(courseSchedule);
-        StudentJsonConverter studentJsonConverter=jsonObject.getObject("xsxx",StudentJsonConverter.class);
-        System.out.println(studentJsonConverter);
+        HuebStudentJsonConverter huebStudentJsonConverter =jsonObject.getObject("xsxx", HuebStudentJsonConverter.class);
+        System.out.println(huebStudentJsonConverter);
 
     }
+
+    @Autowired
+    private WebDriverProperties webDriverProperties;
+
+    @Test
+    public void testWebDriverProperties(){
+        System.out.println(webDriverProperties);
+    }
+
+    @Test
+    public void testFastJson(){
+        String responseJsonString=scanner.next();
+        JSONObject jsonObject = JSON.parseObject(responseJsonString);
+        JSONArray itemsArray = jsonObject.getJSONArray(HuebResponseJsonConstant.RESULT_NAME);
+        List<HuebTeachingPlanInfoJsonConverter> teachingPlanInfoJsonConverterList = itemsArray.toJavaList(HuebTeachingPlanInfoJsonConverter.class);
+        System.out.println(teachingPlanInfoJsonConverterList);
+    }
+
 }

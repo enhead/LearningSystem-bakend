@@ -1,5 +1,5 @@
 # TODO 这里和那个教学执行计划的专业最后写到语雀文档中
-drop database IntelligentSystem;
+drop database if exists IntelligentSystem;
 
 
 # 这里暂时先不管学院（机构）和尽量跳过实验课了
@@ -152,3 +152,7 @@ insert into User values ('202222450342','wawu','123456','1');
 #     id int primary key,
 #     name varchar(100)
 # );
+
+
+
+# TODO 代做：加表，到课率、抬头率、作业完成情况
