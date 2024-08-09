@@ -5,7 +5,7 @@ import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.Teachingplancourseinfo;
 import com.ruanxie.entity.Teachingplaninfo;
-import com.ruanxie.json.jsonconverter.StudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
 
 public interface StudentService {
 
@@ -34,7 +34,7 @@ public interface StudentService {
      * @param huebCookie
      * @return
      */
-    StudentJsonConverter huebImportStudentData(String huebCookie);
+    HuebStudentJsonConverter huebImportStudentData(String huebCookie);
 
     /**
      * 导入专业的教学执行计划所有的课程信息和计划(必修+选修)
@@ -67,4 +67,6 @@ public interface StudentService {
      * @param teachingplaninfo
      */
     void save(Teachingplaninfo teachingplaninfo);
+
+
 }

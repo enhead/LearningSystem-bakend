@@ -1,18 +1,20 @@
 package com.ruanxie.utils;
 
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.ruanxie.constant.HuebConstant.HuebLoginFormXpathConstant;
-import com.ruanxie.constant.HuebConstant.HuebRequestParamConstants;
-import com.ruanxie.constant.HuebConstant.HuebUrlConstant;
+import com.ruanxie.constant.HuebConstant.*;
 import com.ruanxie.constant.MessageConstant;
 import com.ruanxie.exception.HuebNotConnectException;
-import com.ruanxie.json.jsonconverter.StudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 import com.ruanxie.properties.CollegeProperties;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import net.lightbody.bmp.BrowserMobProxy;
 import net.lightbody.bmp.core.har.Har;
+import net.lightbody.bmp.filters.RequestFilter;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
@@ -27,7 +29,6 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -161,19 +162,21 @@ public class HuebUtil {
 //            log.info(webDriver.getCurrentUrl());
 //            webDriver.get("https://example.com/");
             webDriver.get("data:,");
+        } else if (webDriver.getCurrentUrl().startsWith(HuebUrlConstant.EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM)) {
+            webDriver.get(HuebUrlConstant.LOGOUT);
         }
 
 
         log.info("正在获取到河北经贸大学的验证码...");
         browserMobProxy.newHar();//用来抓取各种请求响应的格式
         // 添加过滤器只抓取特定的验证码请求
-//        browserMobProxy.addRequestFilter((RequestFilter) (request, contents, messageInfo) -> {
-//            if (request.getUri().startsWith(HuebUrlConstant.CAPTCHA)) {
-//               return (HttpResponse) request;//继续请求
-//            } else {
-//                return null; // 忽略其他请求
-//            }
-//        });
+        browserMobProxy.addRequestFilter((RequestFilter) (request, contents, messageInfo) -> {
+            if (request.getUri().startsWith(HuebUrlConstant.CAPTCHA)) {
+               return (io.netty.handler.codec.http.HttpResponse) request;//继续请求
+            } else {
+                return null; // 忽略其他请求
+            }
+        });
         //当前请求的对应的操作
             //对响应拦截不需要，有这个反倒会有异常
 //        browserMobProxy.addResponseFilter((ResponseFilter) (response, contents, messageInfo) -> {
@@ -188,12 +191,15 @@ public class HuebUtil {
 //        });
 
 
-        //打开教务系统的登录界面
-//        webDriver.get(HuebUrlConstant.LOGIN_URL);
-            // 打开教务系统的登录界面（如果当前不在该页面）
 
-        webDriver.get(HuebUrlConstant.EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM);//会自动跳转到登录界面
-//        webDriver.get(HuebUrlConstant.LOGIN_URL);
+        //打开教务系统的登录界面
+        webDriver.get(HuebUrlConstant.LOGIN_URL);//再退出再登录可行但是有点慢
+            // 打开教务系统的登录界面（如果当前不在该页面）
+            //这里目前是先打算牺牲点速度
+
+//        webDriver.get(HuebUrlConstant.EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM);
+                    // 这个在没登陆的情况下能够跳转到登录界面，但是登录成功后，就没办法
+
         Har har=browserMobProxy.getHar();
         // 遍历请求条目请输出请求
             //最后就是List
@@ -261,6 +267,7 @@ public class HuebUtil {
                                         //(new By.ByXPath("//*[@id=\"login_submit\"]"));
         submitWebElement.click();
         webDriver.get(HuebUrlConstant.EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM);
+
         return changeCoookies();
     }
 
@@ -281,15 +288,18 @@ public class HuebUtil {
     @Autowired
     private CollegeProperties collegeProperties;
 
+
+    //TODO 尝试：优化：把网络请求这些函数代码给他抽象出来，太多相似代码了
+    //      感觉也不难，但是就是有一些冗余数据不想处理
     /**
      * 从hueb中获取到学生基本信息
      * @param cookie
      * @return
      * @throws IOException
      */
-    public StudentJsonConverter getStudent(String cookie) throws IOException {
-        HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_QUERY_URL);
-        httpPost.setHeader("cookie",cookie);
+    public HuebStudentJsonConverter getHuebStudentJsonConverter(String cookie) throws IOException {
+        HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_URL);//这个似乎重复使用不了
+        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,cookie);
         List<NameValuePair> params = new ArrayList<>();
         //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
         params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,collegeProperties.getNowSchoolYear()));
@@ -312,12 +322,52 @@ public class HuebUtil {
         HttpEntity entity = response.getEntity();
         BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
 //        System.out.println(rd.readLine());
-        String courseSchedule=rd.readLine();
+        String responseJsonString=rd.readLine();
 
         //处理成类
-        JSONObject jsonObject= JSONObject.parseObject(courseSchedule);
-        StudentJsonConverter studentJsonConverter=jsonObject.getObject("xsxx",StudentJsonConverter.class);
-        return studentJsonConverter;
+        JSONObject jsonObject= JSONObject.parseObject(responseJsonString);
+        HuebStudentJsonConverter huebStudentJsonConverter =jsonObject.getObject(HuebResponseJsonConstant.CLASS_SCHEDULE_URL_STUDENT_INFO_NAME, HuebStudentJsonConverter.class);
+        return huebStudentJsonConverter;
+    }
+
+
+    //TODO 还没写完，还需要在测试下，需要传入什么参数
+    public HuebTeachingPlanInfoJsonConverter getHuebTeachingPlanInfoJsonConverter(String cookie) throws IOException{
+        HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_URL);
+        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,cookie);
+        List<NameValuePair> params = new ArrayList<>();
+        //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,collegeProperties.getNowSchoolYear()));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.TERM_PARAM,collegeProperties.getNowTerm()));
+        // 将参数编码为表单实体
+        httpPost.setEntity(new UrlEncodedFormEntity(params));
+
+        // 执行 HTTP Post 请求
+        HttpResponse response = httpClient.execute(httpPost);
+
+
+        // 获取响应状态码
+        int statusCode = response.getStatusLine().getStatusCode();
+//        System.out.println("Response Code: " + statusCode);
+        if(statusCode != 200){
+            throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+        }
+
+        // 处理响应
+        HttpEntity entity = response.getEntity();
+        BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
+//        System.out.println(rd.readLine());
+        String responseJsonString=rd.readLine();
+
+        JSONObject jsonObject = JSON.parseObject(responseJsonString);
+        JSONArray itemsArray = jsonObject.getJSONArray(HuebResponseJsonConstant.RESULT_NAME);
+        List<HuebTeachingPlanInfoJsonConverter> teachingPlanInfoJsonConverterList = itemsArray.toJavaList(HuebTeachingPlanInfoJsonConverter.class);
+
+        if (!teachingPlanInfoJsonConverterList.isEmpty()) {
+            return teachingPlanInfoJsonConverterList.get(0);
+        } else {
+            throw new NoSuchElementException("No elements found in the items array");
+        }
     }
 
 

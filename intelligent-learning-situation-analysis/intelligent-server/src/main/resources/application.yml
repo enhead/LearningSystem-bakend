@@ -63,3 +63,5 @@ webdriver:
   chrome:
     driver-path: classpath:chromedriver-win64/chromedriver.exe # 配置浏览器驱动的位置
     #这里用的是类似上面mybatis的方法，直接配置在resource中的静态资源，代码也是用resource完成的
+  edge:
+    driver-path: classpath:edgedriver_win64/msedgedriver.exe # 这个是edge的

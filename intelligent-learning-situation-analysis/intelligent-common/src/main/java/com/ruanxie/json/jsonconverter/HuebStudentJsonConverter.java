@@ -4,7 +4,7 @@ import com.alibaba.fastjson.annotation.JSONField;
 import lombok.Data;
 
 @Data
-public class StudentJsonConverter {
+public class HuebStudentJsonConverter {
     @JSONField(name = "XH")
     private String studentId;
 

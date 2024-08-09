@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/studentTest")
+@RequestMapping("/test")
 @Slf4j
-@Api(tags = "学生端测试")
+@Api(tags = "测试端")
 public class StudentControllerTest {
     @Autowired
     private StudentService studentService;

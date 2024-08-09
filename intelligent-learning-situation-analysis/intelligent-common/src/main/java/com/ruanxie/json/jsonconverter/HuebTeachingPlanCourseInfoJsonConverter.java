@@ -2,7 +2,11 @@ package com.ruanxie.json.jsonconverter;
 
 import com.alibaba.fastjson.annotation.JSONField;
 
-public class CourceJsonConverter {
+/**
+ * 完整的教学执行计划的查询（包含记录：课程表和教学计划课程信息表）
+ */
+public class HuebTeachingPlanCourseInfoJsonConverter {
+    //课程的一些属性
     @JSONField(name = "kch")
     private String courseId;
 
@@ -32,4 +36,12 @@ public class CourceJsonConverter {
 
     @JSONField(name="xsdm_04")
     private Integer totalPraticeHours;
+
+
+
+
+
+
+
+
 }
