@@ -18,6 +18,7 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.web.servlet.config.annotation.*;
 import springfox.documentation.builders.ApiInfoBuilder;
@@ -252,6 +253,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
 
     /**
      * 用来发送网络请求
+     * 注意事项：用完必须释放连接
      * @return
      */
     @Bean

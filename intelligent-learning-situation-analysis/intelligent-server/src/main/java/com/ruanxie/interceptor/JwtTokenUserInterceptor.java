@@ -59,6 +59,8 @@ public class JwtTokenUserInterceptor implements HandlerInterceptor {
             if(roleInfo != null && requestURI.startsWith(roleInfo.getRolePath())){
                 //TODO 尝试：优化：所携带的内容
                 BaseContext.setCurrentId(accountId);
+//                log.info(accountId);
+//                log.info(BaseContext.getCurrentId());
                 return true;
             }else{
                 //不是对应端的请求

@@ -3,9 +3,11 @@ package com.ruanxie.service.impl;
 import com.ruanxie.dto.student.StudentHuebImportDTO;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
-import com.ruanxie.entity.Teachingplancourseinfo;
-import com.ruanxie.entity.Teachingplaninfo;
+import com.ruanxie.entity.TeachingPlanCourseInfo;
+import com.ruanxie.entity.TeachingPlanInfo;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 import com.ruanxie.mapper.StudentMapper;
 import com.ruanxie.service.StudentService;
 import com.ruanxie.utils.HuebUtil;
@@ -15,6 +17,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service//这个别忘了，声明是业务层，同时变为组件
 @Slf4j
@@ -51,9 +55,10 @@ public class StudentServiceImpl implements StudentService {
      * @param huebCookie
      */
     @Override
-    public void huebImportAllData(String huebCookie) {
+    public void huebImportAllData(String huebCookie) throws IOException {
         HuebStudentJsonConverter huebStudentJsonConverter=huebImportStudentData(huebCookie);
-//        huebImportAllMajorCourceAndPlan(huebCookie , huebStudentJsonConverter.getMajorId());
+        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter=huebImportTeachingPlanInfoData(huebCookie,huebStudentJsonConverter.getYearOfEntry(),huebStudentJsonConverter.getMajorId());
+        huebImportAllMajorCourceAndPlan(huebCookie,huebTeachingPlanInfoJsonConverter.getTeachingPlanInfoId());
 
     }
 
@@ -64,25 +69,42 @@ public class StudentServiceImpl implements StudentService {
      * @return
      */
     @Override
-    public HuebStudentJsonConverter huebImportStudentData(String huebCookie) {
-        //保存下学生的信息
+    public HuebStudentJsonConverter huebImportStudentData(String huebCookie) throws IOException {
+        log.info("正在导入学生数据...");
+        //获取学生的json数据
         HuebStudentJsonConverter huebStudentJsonConverter= null;
-        try {
-            huebStudentJsonConverter = huebUtil.getHuebStudentJsonConverter(huebCookie);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        huebStudentJsonConverter = huebUtil.getHuebStudentJsonConverter(huebCookie);
+        //转化为数据库对应的实体类
         log.info("获取到的学生信息:{}",huebStudentJsonConverter);
         Student student=new Student();
         BeanUtils.copyProperties(huebStudentJsonConverter,student);
-
         //完成：将student(学生信息)保存到数据库中
         studentMapper.saveStudent(student);
 
         //TODO 参考：有重复数据：https://segmentfault.com/a/1190000039912996
 
-
         return huebStudentJsonConverter;
+    }
+
+    /**
+     * 导入学生的教学执行计划专业的信息
+     * @param huebCookie
+     * @param yearOfEntry
+     * @param majorId
+     * @return
+     */
+    @Override
+    public HuebTeachingPlanInfoJsonConverter huebImportTeachingPlanInfoData(String huebCookie, String yearOfEntry, String majorId) throws IOException {
+        log.info("正在导入专业的教学执行计划...");
+        //从河北经贸大学获取到教学执行计划的专业信息
+        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter=huebUtil.getHuebTeachingPlanInfoJsonConverter(huebCookie,yearOfEntry,majorId);
+        //转化为数据库对应的实体类
+        log.info("获取到教学执行计划的专业信息:{}",huebTeachingPlanInfoJsonConverter);
+        TeachingPlanInfo teachingPlanInfo=new TeachingPlanInfo();
+        BeanUtils.copyProperties(huebTeachingPlanInfoJsonConverter,teachingPlanInfo);
+        //保存进数据库中
+        studentMapper.saveTeachingPlanInfo(teachingPlanInfo);
+        return huebTeachingPlanInfoJsonConverter;
     }
 
     /**
@@ -90,11 +112,36 @@ public class StudentServiceImpl implements StudentService {
      * (这里直接就一起导入了)
      *
      * @param huebCookie
-     * @param majorId
+     * @param teachingPlanInfoId
      */
     @Override
-    public void huebImportAllMajorCourceAndPlan(String huebCookie, String majorId) {
+    public void huebImportAllMajorCourceAndPlan(String huebCookie, String teachingPlanInfoId) throws IOException {
+        log.info("正在导入教学执行计划{}的课程信息...",teachingPlanInfoId);
+        //获取到河北经贸大学中专业对应的教学执行计划的完整课程信息（包括部分课程信息和教学执行计划课程信息）
+        List<HuebTeachingPlanCourseInfoJsonConverter> teachingPlanCourseInfoJsonConverterList=huebUtil.getHuebTeachingPlanCourseInfoJsonConverterList(huebCookie,teachingPlanInfoId);
+//        log.info("教学执行计划课程信息：{}",teachingPlanCourseInfoJsonConverterList);
 
+
+        //因为这个多表查询，这里想着牺牲一点效率映射为数据库对应的实体类
+            // 用于存储 Course 实体类的列表
+        List<Course> courseList = new ArrayList<>();
+            // 用于存储 TeachingPlanCourseInfo 实体类的列表
+        List<TeachingPlanCourseInfo> teachingPlanCourseInfoList = new ArrayList<>();
+
+        for(HuebTeachingPlanCourseInfoJsonConverter huebTeachingPlanCourseInfoJsonConverter:teachingPlanCourseInfoJsonConverterList){
+            Course course=new Course();
+            BeanUtils.copyProperties(huebTeachingPlanCourseInfoJsonConverter,course);
+            courseList.add(course);
+
+            // 将 jsonConverter 的属性复制到 TeachingPlanCourseInfo 实体类
+            TeachingPlanCourseInfo teachingPlanCourseInfo = new TeachingPlanCourseInfo();
+            BeanUtils.copyProperties(huebTeachingPlanCourseInfoJsonConverter, teachingPlanCourseInfo);
+            teachingPlanCourseInfoList.add(teachingPlanCourseInfo);
+        }
+
+        //将这些列表存到数据库中
+        studentMapper.saveCourseList(courseList);
+        studentMapper.saveTeachingPlanCourseInfoList(teachingPlanCourseInfoList);
     }
 
     /**
@@ -111,8 +158,8 @@ public class StudentServiceImpl implements StudentService {
      * @param teachingplancourseinfo
      */
     @Override
-    public void save(Teachingplancourseinfo teachingplancourseinfo) {
-        studentMapper.saveTeachingplancourseinfo(teachingplancourseinfo);
+    public void save(TeachingPlanCourseInfo teachingplancourseinfo) {
+        studentMapper.saveTeachingPlanCourseInfo(teachingplancourseinfo);
     }
 
     /**
@@ -120,9 +167,10 @@ public class StudentServiceImpl implements StudentService {
      * @param teachingplaninfo
      */
     @Override
-    public void save(Teachingplaninfo teachingplaninfo) {
-        studentMapper.saveTeachingplaninfo(teachingplaninfo);
+    public void save(TeachingPlanInfo teachingplaninfo) {
+        studentMapper.saveTeachingPlanInfo(teachingplaninfo);
     }
+
 
     /**
      * 插入课程信息

@@ -14,6 +14,8 @@ import org.openqa.selenium.WebDriver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+
 /**
  * 学生端
  */
@@ -46,7 +48,7 @@ public class StudentController {
      */
     @PostMapping("/huebImport")
     @ApiOperation("导入河北经贸大学教务系统的数据")
-    public Result<StudentHuebImportVO> HuebImport(@RequestBody StudentHuebImportDTO studentHuebImportDTO){
+    public Result<StudentHuebImportVO> HuebImport(@RequestBody StudentHuebImportDTO studentHuebImportDTO) throws IOException {
         log.info("接受到教务导入请求");
         String huebCookie=studentService.getHuebCookie(studentHuebImportDTO);
         StudentHuebImportVO studentHuebImportVO=new StudentHuebImportVO(huebCookie);

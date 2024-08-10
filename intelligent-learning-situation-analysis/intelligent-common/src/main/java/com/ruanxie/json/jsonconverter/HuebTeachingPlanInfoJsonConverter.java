@@ -18,12 +18,13 @@ public class HuebTeachingPlanInfoJsonConverter {
     @JSONField(name = "njdm")
     private String yearOfEntry;
 
+    //跟json的类型不一致不用担心，会自动转换
     @JSONField(name = "kcs")
-    private String courseCount;
+    private Integer courseCount;
 
     @JSONField(name = "xz")
-    private String educationSystem;
+    private Integer educationSystem;
 
     @JSONField(name = "zdxf")
-    private String minimumCredits;
+    private Integer minimumCredits;
 }

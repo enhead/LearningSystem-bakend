@@ -4,11 +4,16 @@ package com.ruanxie;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.ruanxie.constant.HuebConstant.HuebRequestParamConstants;
 import com.ruanxie.constant.HuebConstant.HuebResponseJsonConstant;
+import com.ruanxie.constant.HuebConstant.HuebUrlConstant;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 import com.ruanxie.properties.CollegeProperties;
 import com.ruanxie.properties.WebDriverProperties;
+import com.ruanxie.service.StudentService;
+import com.ruanxie.utils.HuebUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -101,4 +106,50 @@ public class HuebHttpsTest {
         System.out.println(teachingPlanInfoJsonConverterList);
     }
 
+    /**
+     * 测试通过httpclient获取到教学执行计划中专业相关的信息封装后的方法
+     * 测试成功
+     *
+     */
+    @Autowired
+    HuebUtil huebUtil;
+    @Test
+    public void testHuebUtilGetHuebTeachingPlanInfoJsonConverter() throws IOException {
+        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter = huebUtil.getHuebTeachingPlanInfoJsonConverter(scanner.next(), "2022", "4551");
+        System.out.println(huebTeachingPlanInfoJsonConverter);
+
+    }
+
+    //测试导入教务执行计划 课程信息
+    @Test
+    public void getHuebTeachingPlanCourseInfoJsonConverterList() throws Exception{
+        //设置对应的请求体
+        List<NameValuePair> params = new ArrayList<>();
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.TEACHING_PLAN_INFO_ID_PARAM,"20224511"));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.REVIEW_STATUS_PARAM,null));
+
+//        System.out.println('1');
+        System.out.println(huebUtil.getHuebJsonConverterObject(HuebUrlConstant.TEACHING_PLAN_COURSE_INFO_URL,scanner.next(),params, HuebTeachingPlanCourseInfoJsonConverter.class));
+//        List<HuebTeachingPlanCourseInfoJsonConverter> huebJsonConverterObjectList = huebUtil.getHuebJsonConverterObject(HuebUrlConstant.TEACHING_PLAN_COURSE_INFO_URL, scanner.next(), params, HuebTeachingPlanCourseInfoJsonConverter.class);
+//        for(HuebTeachingPlanCourseInfoJsonConverter huebTeachingPlanCourseInfoJsonConverter:huebJsonConverterObjectList){
+//            System.out.println(huebTeachingPlanCourseInfoJsonConverter.getSuggestedTerm());
+//        }
+
+    }
+
+    @Autowired
+    StudentService studentService;
+
+    /**
+     * 经过测试和debug，发现httpclient必须要释放连接否则会进入阻塞状态
+     * @throws IOException
+     */
+    @Test
+    public void testHuebUtilGetHuebTeachingPlanCourseInfoJsonConverterList() throws IOException {
+//        System.out.println(huebUtil.getHuebTeachingPlanCourseInfoJsonConverterList(scanner.next(), "20224511"));
+        String huebCookie= scanner.next();
+        for(int i=0;i<10;++i){
+            studentService.huebImportAllMajorCourceAndPlan(huebCookie, "20224511");
+        }
+    }
 }
