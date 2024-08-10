@@ -1,6 +1,8 @@
 package com.ruanxie.service.impl;
 
 import com.ruanxie.dto.student.StudentHuebImportDTO;
+import com.ruanxie.entity.*;
+import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
@@ -78,10 +80,12 @@ public class StudentServiceImpl implements StudentService {
         log.info("获取到的学生信息:{}",huebStudentJsonConverter);
         Student student=new Student();
         BeanUtils.copyProperties(huebStudentJsonConverter,student);
+
         //完成：将student(学生信息)保存到数据库中
         studentMapper.saveStudent(student);
 
         //TODO 参考：有重复数据：https://segmentfault.com/a/1190000039912996
+
 
         return huebStudentJsonConverter;
     }
@@ -155,22 +159,52 @@ public class StudentServiceImpl implements StudentService {
 
     /**
      * 插入教学执行计划课程信息
-     * @param teachingplancourseinfo
+     * @param teachingPlanCourseInfo
      */
     @Override
-    public void save(TeachingPlanCourseInfo teachingplancourseinfo) {
-        studentMapper.saveTeachingPlanCourseInfo(teachingplancourseinfo);
+    public void save(TeachingPlanCourseInfo teachingPlanCourseInfo) {
+        studentMapper.saveTeachingPlanCourseInfo(teachingPlanCourseInfo);
     }
 
     /**
      * 插入教学执行计划信息
-     * @param teachingplaninfo
+     * @param teachingPlanInfo
      */
     @Override
-    public void save(TeachingPlanInfo teachingplaninfo) {
-        studentMapper.saveTeachingPlanInfo(teachingplaninfo);
+    public void save(TeachingPlanInfo teachingPlanInfo) {
+        studentMapper.saveTeachingPlanInfo(teachingPlanInfo);
     }
 
+
+
+    /**
+     * 导入学生课程信息测试
+     * @param studentId
+     * @param courseSchedule
+     * @return
+     */
+    @Override
+    public void save(String studentId,String courseSchedule) {
+        studentMapper.saveCourseScheduleOfStudent(studentId,courseSchedule);
+    }
+
+    /**
+     * json数据存取测试
+     * @param jsonString
+     */
+    @Override
+    public void save(String jsonString) {
+        studentMapper.saveJson(jsonString);
+    }
+
+    /**
+     * 查询学生课程信息测试
+     * @return
+     */
+    @Override
+    public CourseScheduleOfStudent selectCourseScheduleOfStudent() {
+        return studentMapper.selectCourseScheduleOfStudent();
+    }
 
     /**
      * 插入课程信息

@@ -1,10 +1,12 @@
 package com.ruanxie.service;
 
 import com.ruanxie.dto.student.StudentHuebImportDTO;
+import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
 import com.ruanxie.entity.TeachingPlanInfo;
+import com.ruanxie.entity.*;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 
@@ -57,6 +59,7 @@ public interface StudentService {
      */
     void huebImportAllMajorCourceAndPlan(String huebCookie, String teachingPlanInfoId) throws IOException;
 
+
     /**
      * 插入课程信息
      * @param course
@@ -71,15 +74,32 @@ public interface StudentService {
 
     /**
      * 插入教学执行计划课程信息
-     * @param teachingplancourseinfo
+     * @param teachingPlanCourseInfo
      */
-    void save(TeachingPlanCourseInfo teachingplancourseinfo);
+    void save(TeachingPlanCourseInfo teachingPlanCourseInfo);
 
     /**
      * 插入教学执行计划信息
-     * @param teachingplaninfo
+     * @param teachingPlanInfo
      */
-    void save(TeachingPlanInfo teachingplaninfo);
+    void save(TeachingPlanInfo teachingPlanInfo);
 
+    /**
+     * 导入学生课程信息测试
+     * @param CourseSchedule
+     * @return
+     */
+    void save(String studentId,String CourseSchedule);
 
+    /**
+     * json数据存取测试
+     * @param jsonString
+     */
+    void save(String jsonString);
+
+    /**
+     * 查询学生课程信息测试
+     * @return
+     */
+    CourseScheduleOfStudent selectCourseScheduleOfStudent();
 }

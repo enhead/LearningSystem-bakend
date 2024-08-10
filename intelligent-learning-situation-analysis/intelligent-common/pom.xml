@@ -82,8 +82,6 @@
         <dependency>
             <groupId>net.lightbody.bmp</groupId>
             <artifactId>browsermob-core</artifactId>
-
         </dependency>
     </dependencies>
-
 </project>

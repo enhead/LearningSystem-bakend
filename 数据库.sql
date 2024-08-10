@@ -142,6 +142,15 @@ CREATE TABLE TeachingPlanCourseInfo
 );
 -- 专业执行计划中能查
 
+
+-- 偷工减料版课表
+create table CourseScheduleOfStudent
+(
+    studentId   varchar(50)   not null comment '学号'
+        primary key,
+    courseSchedule json not null comment '当前学期学生对应的课表'
+);
+
 -- 建立索引
 CREATE INDEX idx_teachingClassId ON TeachingClassSchedule (teachingClassId);
 CREATE INDEX idx_majorName ON TeachingPlanInfo (majorName);
@@ -155,6 +164,11 @@ insert into User values ('202222450342','wawu','123456','1');
 #     name varchar(100)
 # );
 
+-- 测试json存取
+#create table TestJson
+#(
+#    json json not null
+#);
 
 
 # TODO 代做：加表，到课率、抬头率、作业完成情况
