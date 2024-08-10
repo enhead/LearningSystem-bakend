@@ -1,9 +1,11 @@
 package com.ruanxie.mapper;
 
+import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
 import com.ruanxie.entity.TeachingPlanInfo;
+import com.ruanxie.entity.*;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -24,10 +26,10 @@ public interface StudentMapper {
      */
     void saveStudent(Student student);
 
-      /**
-       * 插入教学执行计划课程信息
-       * @param teachingPlanCourseInfo
-       */
+    /**
+     * 插入教学执行计划课程信息
+     * @param teachingPlanCourseInfo
+     */
     void saveTeachingPlanCourseInfo(TeachingPlanCourseInfo teachingPlanCourseInfo);
 
     /**
@@ -35,6 +37,25 @@ public interface StudentMapper {
      * @param teachingPlanInfo
      */
     void saveTeachingPlanInfo(TeachingPlanInfo teachingPlanInfo);
+
+    /**
+     * 导入学生课程信息测试
+     * @param studentId
+     * @param courseSchedule
+     */
+    void saveCourseScheduleOfStudent(String studentId, String courseSchedule);
+
+    /**
+     * json数据存取测试
+     * @param jsonString
+     */
+    void saveJson(String jsonString);
+
+    /**
+     * 查询学生课程信息测试
+     * @return
+     */
+    CourseScheduleOfStudent selectCourseScheduleOfStudent();
 
 
     /**
@@ -48,4 +69,5 @@ public interface StudentMapper {
      * @param teachingPlanCourseInfoList
      */
     void saveTeachingPlanCourseInfoList(List<TeachingPlanCourseInfo> teachingPlanCourseInfoList);
+
 }
