@@ -51,7 +51,9 @@ CREATE TABLE Course (
     courseNature           VARCHAR(5) COMMENT '课程性质名称：必修、限选、任选',
     courseType             VARCHAR(5) COMMENT '课程标记：主修、辅修',
     courseCategoryName     VARCHAR(20) COMMENT '课程类别名称：全校基础课、公共基础课、任意选修课等',
+
     courseOwnershipName    VARCHAR(50) COMMENT '课程归属名称，关系到教学计划',
+
     totalLabHours          INT COMMENT '实验总学时',
     totalTheoryHours       INT COMMENT '理论总学时',
     totalPracticeHours     INT COMMENT '实践总学时'
@@ -85,7 +87,7 @@ CREATE TABLE Enrollment
     -- grade CHAR(1) COMMENT '成绩',
     grade           CHAR(10) COMMENT '成绩 一般为保留一位的浮点型；但是也可能为"缺考"',
     schoolYear      VARCHAR(10) COMMENT '学年名 例如"2023-2024"',
-    term            CHAR(1) COMMENT '学期名称',
+    term            CHAR(2) COMMENT '学期名称',
     -- retakeFlag CHAR(1) COMMENT '重修标记' # 不考虑了砍掉，有点稀有
     -- 绩点和学分绩点可根据需要计算推导
     PRIMARY KEY (teachingClassId, studentId) COMMENT '主键由教学班ID和学号组成'
@@ -119,8 +121,8 @@ CREATE TABLE TeachingPlanInfo
     teachingPlanInfoId VARCHAR(50) PRIMARY KEY COMMENT '教学执行计划信息ID，例如："20224551";"F8010C699FE1EA26E0539FDA1EDEE66D"',
     majorName          VARCHAR(50) COMMENT '专业名 跟上面是一样的',
     yearOfEntry        VARCHAR(4) COMMENT '年级',
-    courseCount        int COMMENT '课程数',
-    educationSystem    VARCHAR(10) COMMENT '学制 4年；5年',
+    courseCount        INT COMMENT '课程数',
+    educationSystem    INT COMMENT '学制 4年；5年',
     minimumCredits     INT COMMENT '最低学分（限选+必修+任选）'
     -- 对于主修：任选固定为17分，必修固定按教学计划，能够推出限选
 );
@@ -132,7 +134,7 @@ CREATE TABLE TeachingPlanCourseInfo
     courseId                 VARCHAR(50) COMMENT '课程号ID',
     teachingPlanInfoId       VARCHAR(50) COMMENT '教学执行计划信息ID 格式跟上面差不多',
     suggestedYear            VARCHAR(10) COMMENT '建议修读学年',
-    suggestedTerm            CHAR(1) COMMENT '建议修读学期',
+    suggestedTerm            VARCHAR(2) COMMENT '建议修读学期',
 
         -- coreCourseFlag BOOLEAN COMMENT '专业核心课标记 本处教务系统给的是有问题的，可能后续需要人为改'
     coreCourseFlag           BOOLEAN COMMENT '专业核心课标记，true表示是核心课，false表示不是'

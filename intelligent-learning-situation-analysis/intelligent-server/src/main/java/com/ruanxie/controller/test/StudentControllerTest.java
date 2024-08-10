@@ -2,8 +2,8 @@ package com.ruanxie.controller.test;
 
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
-import com.ruanxie.entity.Teachingplancourseinfo;
-import com.ruanxie.entity.Teachingplaninfo;
+import com.ruanxie.entity.TeachingPlanCourseInfo;
+import com.ruanxie.entity.TeachingPlanInfo;
 import com.ruanxie.service.StudentService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -53,7 +53,7 @@ public class StudentControllerTest {
      */
     @PostMapping("/TPcourseinfoSaveTest")
     @ApiOperation("教学执行计划课程信息插入测试")
-    public String TpcourseinfoSaveTest(@RequestBody Teachingplancourseinfo teachingplancourseinfo){
+    public String TpcourseinfoSaveTest(@RequestBody TeachingPlanCourseInfo teachingplancourseinfo){
         studentService.save(teachingplancourseinfo);
         return "success";
     }
@@ -65,7 +65,7 @@ public class StudentControllerTest {
      */
     @PostMapping("/TPinfoSaveTest")
     @ApiOperation("教学执行计划信息插入测试")
-    public String TPinfoSaveTest(@RequestBody Teachingplaninfo teachingplaninfo){
+    public String TPinfoSaveTest(@RequestBody TeachingPlanInfo teachingplaninfo){
         studentService.save(teachingplaninfo);
         return "success";
     }

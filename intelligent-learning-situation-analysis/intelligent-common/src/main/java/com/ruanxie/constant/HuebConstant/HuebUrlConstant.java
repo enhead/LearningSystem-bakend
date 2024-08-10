@@ -19,6 +19,9 @@ public class HuebUrlConstant {
 
     //教学执行计划的专业URL
     public static final String TEACHING_PLAN_INFO_URL="https://jwxt.webvpn.hueb.edu.cn/jwglxt/jxzxjhgl/jxzxjhck_cxJxzxjhckIndex.html?doType=query&gnmkdm=N153540";
+    //教学执行计划的专业课程信息URL
+    public static final String TEACHING_PLAN_COURSE_INFO_URL="https://jwxt.webvpn.hueb.edu.cn/jwglxt/jxzxjhgl/jxzxjhkcxx_cxJxzxjhkcxxIndex.html?doType=query&gnmkdm=N153540";
+
 
 
 }

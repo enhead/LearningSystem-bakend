@@ -8,6 +8,7 @@ import com.ruanxie.constant.HuebConstant.*;
 import com.ruanxie.constant.MessageConstant;
 import com.ruanxie.exception.HuebNotConnectException;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
+import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 import com.ruanxie.properties.CollegeProperties;
 import lombok.Data;
@@ -19,6 +20,7 @@ import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.message.BasicNameValuePair;
@@ -293,13 +295,14 @@ public class HuebUtil {
     //      感觉也不难，但是就是有一些冗余数据不想处理
     /**
      * 从hueb中获取到学生基本信息
-     * @param cookie
+     * (课表返回的数据比较特殊，打算都单独写函数)
+     * @param huebCookie
      * @return
      * @throws IOException
      */
-    public HuebStudentJsonConverter getHuebStudentJsonConverter(String cookie) throws IOException {
+    public HuebStudentJsonConverter getHuebStudentJsonConverter(String huebCookie) throws IOException {
         HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_URL);//这个似乎重复使用不了
-        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,cookie);
+        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,huebCookie);
         List<NameValuePair> params = new ArrayList<>();
         //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
         params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,collegeProperties.getNowSchoolYear()));
@@ -307,68 +310,198 @@ public class HuebUtil {
         // 将参数编码为表单实体
         httpPost.setEntity(new UrlEncodedFormEntity(params));
 
-        // 执行 HTTP Post 请求
-        HttpResponse response = httpClient.execute(httpPost);
+        //httpclient在连接多次后，会出现阻塞问题，必须要释放连接，下面这个是手动释放
+//        // 执行 HTTP Post 请求
+//        HttpResponse response = httpClient.execute(httpPost);
+//        // 获取响应状态码
+//        int statusCode = response.getStatusLine().getStatusCode();
+////        System.out.println("Response Code: " + statusCode);
+//        if(statusCode != 200){
+//            throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+//        }
+//
+//        // 处理响应
+//        HttpEntity entity = response.getEntity();
+//        BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
+////        System.out.println(rd.readLine());
+//        String responseJsonString=rd.readLine();
+//
+//        //必须要释放连接，否则会出现httpclient阻塞
+//        rd.close();
+//        entity.getContent().close();
+//        httpPost.releaseConnection();
+//
+//
+//        //处理成类
+//        JSONObject jsonObject= JSONObject.parseObject(responseJsonString);
+//        HuebStudentJsonConverter huebStudentJsonConverter =jsonObject.getObject(HuebResponseJsonConstant.CLASS_SCHEDULE_URL_STUDENT_INFO_NAME, HuebStudentJsonConverter.class);
+//        return huebStudentJsonConverter;
+        //自动释放连接:
+        try(CloseableHttpResponse response = httpClient.execute(httpPost)) {
+                    // 执行 HTTP Post 请求
+            // 获取响应状态码
+            int statusCode = response.getStatusLine().getStatusCode();
+    //        System.out.println("Response Code: " + statusCode);
+            if(statusCode != 200){
+                throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+            }
+
+            // 处理响应
+            HttpEntity entity = response.getEntity();
+            BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
+    //        System.out.println(rd.readLine());
+            String responseJsonString=rd.readLine();
+
+//            //必须要释放连接，否则会出现httpclient阻塞
+//            rd.close();
+//            entity.getContent().close();
+//            httpPost.releaseConnection();
 
 
-        // 获取响应状态码
-        int statusCode = response.getStatusLine().getStatusCode();
-//        System.out.println("Response Code: " + statusCode);
-        if(statusCode != 200){
-            throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+            //处理成类
+            JSONObject jsonObject= JSONObject.parseObject(responseJsonString);
+            HuebStudentJsonConverter huebStudentJsonConverter =jsonObject.getObject(HuebResponseJsonConstant.CLASS_SCHEDULE_URL_STUDENT_INFO_NAME, HuebStudentJsonConverter.class);
+            return huebStudentJsonConverter;
         }
-
-        // 处理响应
-        HttpEntity entity = response.getEntity();
-        BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
-//        System.out.println(rd.readLine());
-        String responseJsonString=rd.readLine();
-
-        //处理成类
-        JSONObject jsonObject= JSONObject.parseObject(responseJsonString);
-        HuebStudentJsonConverter huebStudentJsonConverter =jsonObject.getObject(HuebResponseJsonConstant.CLASS_SCHEDULE_URL_STUDENT_INFO_NAME, HuebStudentJsonConverter.class);
-        return huebStudentJsonConverter;
     }
 
+    //DONE 待做：提取出共性的代码
 
-    //TODO 还没写完，还需要在测试下，需要传入什么参数
-    public HuebTeachingPlanInfoJsonConverter getHuebTeachingPlanInfoJsonConverter(String cookie) throws IOException{
-        HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_URL);
-        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,cookie);
-        List<NameValuePair> params = new ArrayList<>();
-        //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
-        params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,collegeProperties.getNowSchoolYear()));
-        params.add(new BasicNameValuePair(HuebRequestParamConstants.TERM_PARAM,collegeProperties.getNowTerm()));
-        // 将参数编码为表单实体
+
+    /**
+     * (通过泛型)提取出河北经贸大学公共的httpclient请求代码
+     *      * 条件：
+     *      * 1.请求方式为post
+     *      * 2.返回的json为：{..,"items":[{},{},{},..]}，需要的数据在items中，为一个数组
+     * @param ：对应的请求网址
+     * @param huebCookie：对应学生获取到的cookie
+     * @param params：请求体中的内容
+     * @param clazz
+     * @return : 返回的是T这个类型的结果数组
+     * @param <T>
+     * @throws IOException
+     */
+    public <T> List<T> getHuebJsonConverterObject(String huebUrl,String huebCookie,List<NameValuePair> params,Class<T> clazz) throws IOException{
+        //通过httpclient发起请求
+        HttpPost httpPost = new HttpPost(huebUrl);
+        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,huebCookie);
+            // 将参数编码为表单实体
         httpPost.setEntity(new UrlEncodedFormEntity(params));
 
-        // 执行 HTTP Post 请求
-        HttpResponse response = httpClient.execute(httpPost);
-
-
-        // 获取响应状态码
-        int statusCode = response.getStatusLine().getStatusCode();
+        // 使用 try-with-resources 确保资源自动关闭，防止出现阻塞状态
+            // 执行 HTTP Post 请求
+        try(CloseableHttpResponse response = httpClient.execute(httpPost)){
+            // 获取响应状态码
+            int statusCode = response.getStatusLine().getStatusCode();
 //        System.out.println("Response Code: " + statusCode);
-        if(statusCode != 200){
-            throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+            if(statusCode != 200){
+                throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+            }
+            // 处理响应
+            HttpEntity entity = response.getEntity();
+            BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
+            String responseJsonString=rd.readLine();
+//            //必须要释放连接，否则会出现httpclient阻塞
+//            rd.close();
+//            entity.getContent().close();
+//            httpPost.releaseConnection();
+            //DONE 测试
+//        System.out.println(responseJsonString);
+            //通过fastjson转化为实体类
+            JSONObject jsonObject = JSON.parseObject(responseJsonString);
+            JSONArray itemsArray = jsonObject.getJSONArray(HuebResponseJsonConstant.RESULT_NAME);
+            List<T> jsonConverterObejctList = itemsArray.toJavaList(clazz);
+            return jsonConverterObejctList;
         }
+    }
 
-        // 处理响应
-        HttpEntity entity = response.getEntity();
-        BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
-//        System.out.println(rd.readLine());
-        String responseJsonString=rd.readLine();
+    //DONE 还没写完，还需要在测试下，需要传入什么参数
+    //没有泛型前的代码(同时还有部分代码没有写完)
+//    public HuebTeachingPlanInfoJsonConverter getHuebTeachingPlanInfoJsonConverter(String cookie) throws IOException{
+//        HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_URL);
+//        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,cookie);
+//        List<NameValuePair> params = new ArrayList<>();
+//        //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
+//        params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,collegeProperties.getNowSchoolYear()));
+//        params.add(new BasicNameValuePair(HuebRequestParamConstants.TERM_PARAM,collegeProperties.getNowTerm()));
+//        // 将参数编码为表单实体
+//        httpPost.setEntity(new UrlEncodedFormEntity(params));
+//
+//        // 执行 HTTP Post 请求
+//        HttpResponse response = httpClient.execute(httpPost);
+//
+//
+//        // 获取响应状态码
+//        int statusCode = response.getStatusLine().getStatusCode();
+////        System.out.println("Response Code: " + statusCode);
+//        if(statusCode != 200){
+//            throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+//        }
+//
+//        // 处理响应
+//        HttpEntity entity = response.getEntity();
+//        BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
+////        System.out.println(rd.readLine());
+//        String responseJsonString=rd.readLine();
+//
+//        JSONObject jsonObject = JSON.parseObject(responseJsonString);
+//        JSONArray itemsArray = jsonObject.getJSONArray(HuebResponseJsonConstant.RESULT_NAME);
+//        List<HuebTeachingPlanInfoJsonConverter> teachingPlanInfoJsonConverterList = itemsArray.toJavaList(HuebTeachingPlanInfoJsonConverter.class);
+//
+//        if (!teachingPlanInfoJsonConverterList.isEmpty()) {
+//            return teachingPlanInfoJsonConverterList.get(0);
+//        } else {
+//            throw new NoSuchElementException("No elements found in the items array");
+//        }
+//    }
 
-        JSONObject jsonObject = JSON.parseObject(responseJsonString);
-        JSONArray itemsArray = jsonObject.getJSONArray(HuebResponseJsonConstant.RESULT_NAME);
-        List<HuebTeachingPlanInfoJsonConverter> teachingPlanInfoJsonConverterList = itemsArray.toJavaList(HuebTeachingPlanInfoJsonConverter.class);
+    /**
+     * 获取到教学执行计划中专业相关的信息
+     * @param huebCookie
+     * @param yearOfEntry
+     * @param majorId
+     * @return
+     * @throws IOException
+     */
+    public HuebTeachingPlanInfoJsonConverter getHuebTeachingPlanInfoJsonConverter(String huebCookie,String yearOfEntry,String majorId) throws IOException{
+        //设置对应的请求体
+        List<NameValuePair> params = new ArrayList<>();
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.YEAR_OF_ENTRY_ID_PARAM,yearOfEntry));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.MAJOR_ID_PARAM,majorId));
+//        log.info(huebCookie+"\n");
+//        log.info("{}\n{}\n{}",HuebUrlConstant.TEACHING_PLAN_INFO_URL,huebCookie,params);
 
+        //发起请求，并且获取到对应的实体类
+        List<HuebTeachingPlanInfoJsonConverter> teachingPlanInfoJsonConverterList=  getHuebJsonConverterObject(HuebUrlConstant.TEACHING_PLAN_INFO_URL,huebCookie,params,HuebTeachingPlanInfoJsonConverter.class);
+
+        //只需要第一个就行
         if (!teachingPlanInfoJsonConverterList.isEmpty()) {
             return teachingPlanInfoJsonConverterList.get(0);
         } else {
             throw new NoSuchElementException("No elements found in the items array");
         }
     }
+
+    /**
+     * 获取到河北经贸大学中专业对应的教学执行计划的完整课程信息（包括部分课程信息和教学执行计划课程信息）
+     * @param huebCookie
+     * @param teachingPlanInfoId
+     * @return
+     * @throws IOException
+     */
+    public List<HuebTeachingPlanCourseInfoJsonConverter> getHuebTeachingPlanCourseInfoJsonConverterList(String huebCookie,String teachingPlanInfoId) throws IOException {
+        //设置对应的请求体
+        List<NameValuePair> params = new ArrayList<>();
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.TEACHING_PLAN_INFO_ID_PARAM,teachingPlanInfoId));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.REVIEW_STATUS_PARAM,null));
+
+        //发起请求，并且获取到对应的实体类
+        List<HuebTeachingPlanCourseInfoJsonConverter> teachingPlanCourseInfoJsonConverterList=  getHuebJsonConverterObject(HuebUrlConstant.TEACHING_PLAN_COURSE_INFO_URL,huebCookie,params,HuebTeachingPlanCourseInfoJsonConverter.class);
+        return teachingPlanCourseInfoJsonConverterList;
+    }
+
+
+
 
 
 
