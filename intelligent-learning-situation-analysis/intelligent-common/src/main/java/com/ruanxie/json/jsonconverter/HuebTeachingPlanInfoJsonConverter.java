@@ -12,7 +12,7 @@ public class HuebTeachingPlanInfoJsonConverter {
     @JSONField(name = "jxzxjhxx_id")
     private String teachingPlanInfoId;
 
-    @JSONField(name = "bjgs")
+    @JSONField(name = "zymc")
     private String majorName;
 
     @JSONField(name = "njdm")

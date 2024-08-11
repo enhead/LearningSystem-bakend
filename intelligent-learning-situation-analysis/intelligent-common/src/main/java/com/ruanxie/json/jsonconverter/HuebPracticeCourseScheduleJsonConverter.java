@@ -1,10 +1,10 @@
 package com.ruanxie.json.jsonconverter;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import lombok.Data;
 
-import java.util.List;
-
-public class PracticeCourseJsonConverter {
+@Data
+public class HuebPracticeCourseScheduleJsonConverter {
     @JSONField(name = "jsxm")
     private String teacherName;
 

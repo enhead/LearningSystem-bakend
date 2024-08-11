@@ -28,31 +28,17 @@
 #                    totalPracticeHours=totalPracticeHours
     </insert>
     <insert id="saveTeachingPlanInfo" parameterType="com.ruanxie.entity.TeachingPlanInfo">
-        insert into teachingplaninfo (teachingPlanInfoId, majorName, yearOfEntry, courseCount, educationSystem, minimumCredits) values
+        insert into TeachingPlanInfo (teachingPlanInfoId, majorName, yearOfEntry, courseCount, educationSystem, minimumCredits) values
         (#{teachingPlanInfoId}, #{majorName}, #{yearOfEntry}, #{courseCount}, #{educationSystem}, #{minimumCredits})
         on duplicate key
             update teachingPlanInfoId=teachingPlanInfoId
     </insert>
     <insert id="saveTeachingPlanCourseInfo" parameterType="com.ruanxie.entity.TeachingPlanCourseInfo">
-        insert into teachingplancourseinfo (teachingPlanCourseInfoId, courseId, teachingPlanInfoId, suggestedYear, suggestedTerm, coreCourseFlag) values
+        insert into TeachingPlanCourseInfo (teachingPlanCourseInfoId, courseId, teachingPlanInfoId, suggestedYear, suggestedTerm, coreCourseFlag) values
         (#{teachingPlanCourseInfoId}, #{courseId}, #{teachingPlanInfoId}, #{suggestedYear}, #{suggestedTerm}, #{coreCourseFlag})
         on duplicate key
             update teachingPlanCourseInfoId=teachingPlanCourseInfoId
     </insert>
-    <insert id="saveCourseScheduleOfStudent">
-        insert into coursescheduleofstudent (studentId, courseSchedule) values
-        (#{studentId},#{courseSchedule})
-        on duplicate key
-            update studentId=studentId
-    </insert>
-
-    <insert id="saveJson">
-        insert into testjson (json) values (#{jsonString})
-    </insert>
-    <select id="selectCourseScheduleOfStudent" resultType="com.ruanxie.entity.CourseScheduleOfStudent">
-        select *from coursescheduleofstudent
-    </select>
-
     <insert id="saveCourseList" parameterType="java.util.List">
         INSERT INTO course(courseId, courseName, credit, courseNature, courseType, courseCategoryName, courseOwnershipName, totalLabHours, totalTheoryHours, totalPracticeHours)
         VALUES
@@ -86,5 +72,35 @@
         ON DUPLICATE KEY UPDATE
         teachingPlanCourseInfoId = teachingPlanCourseInfoId
     </insert>
+
+
+    <insert id="saveCourseScheduleOfStudent">
+        insert into coursescheduleofstudent (studentId, courseSchedule) values
+            (#{studentId},#{courseSchedule})
+        on duplicate key
+            update studentId=studentId
+    </insert>
+
+    <insert id="saveJson">
+        insert into testjson (json) values (#{jsonString})
+    </insert>
+
+
+    <resultMap id="courseScheduleMap" type="com.ruanxie.entity.CourseScheduleOfStudent">
+        <id property="studentId" column="studentId"/>
+        <result property="courseSchedule" column="courseSchedule" typeHandler="com.ruanxie.handle.JsonTypeHandler"/>
+    </resultMap>
+    <select id="selectCourseScheduleOfStudent" resultType="com.ruanxie.entity.CourseScheduleOfStudent">
+        select studentId, courseSchedule
+        from coursescheduleofstudent
+    </select>
+
+      <select id="getTeachingPlanInfoByMajorNameAndYearOfentry" resultType="com.ruanxie.entity.TeachingPlanInfo">
+        SELECT *
+        FROM TeachingPlanInfo
+        WHERE majorName=#{majorName} and yearOfEntry=#{yearOfEntry}
+    </select>
+
+
 </mapper>
 

@@ -2,7 +2,6 @@ package com.ruanxie.service.impl;
 
 import com.ruanxie.dto.student.StudentHuebImportDTO;
 import com.ruanxie.entity.*;
-import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
@@ -17,6 +16,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -59,9 +60,16 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void huebImportAllData(String huebCookie) throws IOException {
         HuebStudentJsonConverter huebStudentJsonConverter=huebImportStudentData(huebCookie);
-        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter=huebImportTeachingPlanInfoData(huebCookie,huebStudentJsonConverter.getYearOfEntry(),huebStudentJsonConverter.getMajorId());
-        huebImportAllMajorCourceAndPlan(huebCookie,huebTeachingPlanInfoJsonConverter.getTeachingPlanInfoId());
-
+//        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter=huebImportTeachingPlanInfoData(huebCookie,huebStudentJsonConverter.getYearOfEntry(),huebStudentJsonConverter.getMajorId());
+//        huebImportAllMajorCourceAndPlan(huebCookie,huebTeachingPlanInfoJsonConverter.getTeachingPlanInfoId());
+        //将上面操作合并为事务
+        TeachingPlanInfo teachingPlanInfo=studentMapper.getTeachingPlanInfoByMajorNameAndYearOfentry(huebStudentJsonConverter.getMajorName(),huebStudentJsonConverter.getYearOfEntry());
+                                                                                                        //小小注意下：数据库中用的都是专业名称
+        log.info("当前专业对应的教学执行计划：{}",teachingPlanInfo);
+        if(teachingPlanInfo==null){
+            log.info("导入专业的教学执行计划信息...");
+            huebImportMajorAllTeachingPlan(huebCookie,huebStudentJsonConverter.getYearOfEntry(),huebStudentJsonConverter.getMajorId());
+        }
     }
 
     /**
@@ -146,6 +154,23 @@ public class StudentServiceImpl implements StudentService {
         //将这些列表存到数据库中
         studentMapper.saveCourseList(courseList);
         studentMapper.saveTeachingPlanCourseInfoList(teachingPlanCourseInfoList);
+    }
+
+    /**
+     * 导入专业的教学执行计划的所有信息
+     * (huebImportTeachingPlanInfoData和huebImportAllMajorCourceAndPlan和在一起，
+     *  并使用业务来维护，把传播行为属性定义为总是新建（避免事务间相互影响），进一步避免重复导入)
+     * @param huebCookie
+     * @param yearOfEntry
+     * @param majorId
+     * @throws IOException
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW,rollbackFor = Exception.class)
+        //默认情况下，只有只有出现RuntimeException(运行时异常)才会回滚事务，所以设置了rollbackFor
+    @Override
+    public void huebImportMajorAllTeachingPlan(String huebCookie, String yearOfEntry, String majorId) throws IOException {
+        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter=huebImportTeachingPlanInfoData(huebCookie,yearOfEntry,majorId);
+        huebImportAllMajorCourceAndPlan(huebCookie,huebTeachingPlanInfoJsonConverter.getTeachingPlanInfoId());
     }
 
     /**

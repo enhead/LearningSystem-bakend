@@ -123,9 +123,9 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         chromeOptions.addArguments("--remote-allow-origins=*");
         //优化一下
         //TODO 不在打开渲染浏览器，测试时可以启动
-//        chromeOptions.addArguments("--headless"); // 无头模式:不需要渲染图形界面。
-//        chromeOptions.addArguments("--disable-gpu"); // 禁用 GPU 加速:提高兼容性和稳定性，特别是在不支持 GPU 加速的环境中。
-//        chromeOptions.addArguments("--no-sandbox"); // 禁用沙盒:解决权限问题，提高兼容性，但要注意安全性。
+        chromeOptions.addArguments("--headless"); // 无头模式:不需要渲染图形界面。
+        chromeOptions.addArguments("--disable-gpu"); // 禁用 GPU 加速:提高兼容性和稳定性，特别是在不支持 GPU 加速的环境中。
+        chromeOptions.addArguments("--no-sandbox"); // 禁用沙盒:解决权限问题，提高兼容性，但要注意安全性。
 //        chromeOptions.addArguments("--incognito");//无痕模式
 
         chromeOptions.setProxy(seleniumProxy);

@@ -15,7 +15,7 @@ public class HuebUrlConstant {
             //跳转到这个界面会自动跳转到登录界面，但是有个缺点就是登录成功后，没法再次登录
 
     // 课表查询 URL
-    public static final String CLASS_SCHEDULE_URL = "https://jwxt.webvpn.hueb.edu.cn/jwglxt/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151";
+    public static final String COURCES_SCHEDULE_OF_STUDENT_URL = "https://jwxt.webvpn.hueb.edu.cn/jwglxt/kbcx/xskbcx_cxXsgrkb.html?gnmkdm=N2151";
 
     //教学执行计划的专业URL
     public static final String TEACHING_PLAN_INFO_URL="https://jwxt.webvpn.hueb.edu.cn/jwglxt/jxzxjhgl/jxzxjhck_cxJxzxjhckIndex.html?doType=query&gnmkdm=N153540";

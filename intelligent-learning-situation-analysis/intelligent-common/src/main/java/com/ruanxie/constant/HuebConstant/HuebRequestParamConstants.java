@@ -14,4 +14,9 @@ public class HuebRequestParamConstants {
     public static final String TEACHING_PLAN_INFO_ID_PARAM="jxzxjhxx_id";
     // 审核状态参数名称（本字段只有在查询 教学执行计划课程信息 时需要用到）
     public static final String REVIEW_STATUS_PARAM = "shzt";
+
+    //一次分页查询的个数
+    public static final String QUERY_MODEL_SHOW_COUNT_PARAM="queryModel.showCount";
+    //查询个数一个尽可能大的值
+    public static final String QUERY_MODEL_SHOW_COUNT_PARAM_MAX_VALUE="200";
 }

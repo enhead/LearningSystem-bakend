@@ -152,4 +152,7 @@ public class HuebHttpsTest {
             studentService.huebImportAllMajorCourceAndPlan(huebCookie, "20224511");
         }
     }
+    @Test void testHuebUtilGetHuebCourseScheduleOfStudentJsonConvert() throws IOException {
+        System.out.println(huebUtil.getHuebCourseScheduleOfStudentJsonConvert(scanner.next()));
+    }
 }
