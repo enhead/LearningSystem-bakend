@@ -22,6 +22,7 @@ mybatis:
     map-underscore-to-camel-case: true
     #配置mybatis日志，输出到控制台,就是把对数据库的操作输出
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  type-handlers-package: com.ruanxie.handle.JsonTypeHandler
 
 #spring事务管理日志，这样可以看到事务相关的日志信息
 logging:

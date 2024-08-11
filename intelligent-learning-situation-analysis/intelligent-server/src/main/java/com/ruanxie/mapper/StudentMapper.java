@@ -5,7 +5,6 @@ import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
 import com.ruanxie.entity.TeachingPlanInfo;
-import com.ruanxie.entity.*;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -37,6 +36,15 @@ public interface StudentMapper {
      * @param teachingPlanInfo
      */
     void saveTeachingPlanInfo(TeachingPlanInfo teachingPlanInfo);
+
+
+    /**
+     * 检查当前教学执行计划是否存在
+     * @param majorName
+     * @param yearOfEntry
+     * @return
+     */
+    TeachingPlanInfo getTeachingPlanInfoByMajorNameAndYearOfentry(String majorName, String yearOfEntry);
 
     /**
      * 导入学生课程信息测试

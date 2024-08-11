@@ -1,8 +1,10 @@
 package com.ruanxie.json.jsonconverter;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import lombok.Data;
 
-public class CourseListJsonConverter {
+@Data
+public class HuebCourseScheduleJsonConverter {
     @JSONField(name = "kcmc")
     private String courseName;
 

@@ -1,16 +1,8 @@
 package com.ruanxie.controller.test;
 
-import com.ruanxie.entity.Course;
-import com.ruanxie.entity.Student;
-import com.ruanxie.entity.TeachingPlanCourseInfo;
-import com.ruanxie.entity.TeachingPlanInfo;
-import com.fasterxml.jackson.databind.ser.Serializers;
 import com.ruanxie.context.BaseContext;
-import com.ruanxie.dto.student.CoursePageQueryDTO;
 import com.ruanxie.entity.*;
 
-import com.ruanxie.result.PageResult;
-import com.ruanxie.result.Result;
 import com.ruanxie.service.StudentService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

@@ -12,7 +12,7 @@ public class HuebStudentJsonConverter {
     private String studentName;
 
     @JSONField(name = "ZYH_ID")
-    private String majorId;//这里主要还是请求时会用到所以加上了
+    private String majorId;//TODO 考虑：这里主要还是请求时会用到所以加上了
 
     @JSONField(name = "ZYMC")//这里先这样放了，后续在考虑消除冗余了
     private String majorName;

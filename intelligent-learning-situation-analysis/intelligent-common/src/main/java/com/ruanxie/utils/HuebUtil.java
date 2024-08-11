@@ -7,6 +7,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.ruanxie.constant.HuebConstant.*;
 import com.ruanxie.constant.MessageConstant;
 import com.ruanxie.exception.HuebNotConnectException;
+import com.ruanxie.json.jsonconverter.HuebCourseScheduleOfStudentJsonConvert;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
@@ -17,7 +18,6 @@ import net.lightbody.bmp.BrowserMobProxy;
 import net.lightbody.bmp.core.har.Har;
 import net.lightbody.bmp.filters.RequestFilter;
 import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -31,6 +31,7 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -291,7 +292,7 @@ public class HuebUtil {
     private CollegeProperties collegeProperties;
 
 
-    //TODO 尝试：优化：把网络请求这些函数代码给他抽象出来，太多相似代码了
+    //DONE 尝试：优化：把网络请求这些函数代码给他抽象出来，太多相似代码了
     //      感觉也不难，但是就是有一些冗余数据不想处理
     /**
      * 从hueb中获取到学生基本信息
@@ -301,7 +302,7 @@ public class HuebUtil {
      * @throws IOException
      */
     public HuebStudentJsonConverter getHuebStudentJsonConverter(String huebCookie) throws IOException {
-        HttpPost httpPost = new HttpPost(HuebUrlConstant.CLASS_SCHEDULE_URL);//这个似乎重复使用不了
+        HttpPost httpPost = new HttpPost(HuebUrlConstant.COURCES_SCHEDULE_OF_STUDENT_URL);//这个似乎重复使用不了
         httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,huebCookie);
         List<NameValuePair> params = new ArrayList<>();
         //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
@@ -366,8 +367,6 @@ public class HuebUtil {
     }
 
     //DONE 待做：提取出共性的代码
-
-
     /**
      * (通过泛型)提取出河北经贸大学公共的httpclient请求代码
      *      * 条件：
@@ -494,11 +493,50 @@ public class HuebUtil {
         List<NameValuePair> params = new ArrayList<>();
         params.add(new BasicNameValuePair(HuebRequestParamConstants.TEACHING_PLAN_INFO_ID_PARAM,teachingPlanInfoId));
         params.add(new BasicNameValuePair(HuebRequestParamConstants.REVIEW_STATUS_PARAM,null));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.QUERY_MODEL_SHOW_COUNT_PARAM,HuebRequestParamConstants.QUERY_MODEL_SHOW_COUNT_PARAM_MAX_VALUE));
 
         //发起请求，并且获取到对应的实体类
         List<HuebTeachingPlanCourseInfoJsonConverter> teachingPlanCourseInfoJsonConverterList=  getHuebJsonConverterObject(HuebUrlConstant.TEACHING_PLAN_COURSE_INFO_URL,huebCookie,params,HuebTeachingPlanCourseInfoJsonConverter.class);
         return teachingPlanCourseInfoJsonConverterList;
     }
+
+    //设计到课表的都有点特殊，因为它返回的json有点特殊，代码跟上面请求课表的没有很大的区别
+
+    /**
+     * 获取到学生当前学年当前学期的课表数据
+     * @param cookie
+     * @return
+     * @throws IOException
+     */
+    public HuebCourseScheduleOfStudentJsonConvert getHuebCourseScheduleOfStudentJsonConvert(String huebCookie) throws IOException {
+        HttpPost httpPost = new HttpPost(HuebUrlConstant.COURCES_SCHEDULE_OF_STUDENT_URL);//这个似乎重复使用不了
+        httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,huebCookie);
+        List<NameValuePair> params = new ArrayList<>();
+        //这里发现需要获取到学年名，虽然还是有挺多种方法可以获取，或者设置，但是这里选择直接从学号解析出来（这样其实是有一定风险的）
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,collegeProperties.getNowSchoolYear()));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.TERM_PARAM,collegeProperties.getNowTerm()));
+        // 将参数编码为表单实体
+        httpPost.setEntity(new UrlEncodedFormEntity(params));
+        //自动释放连接:
+        try(CloseableHttpResponse response = httpClient.execute(httpPost)) {
+            // 执行 HTTP Post 请求
+            // 获取响应状态码
+            int statusCode = response.getStatusLine().getStatusCode();
+            //        System.out.println("Response Code: " + statusCode);
+            if(statusCode != 200){
+                throw new HuebNotConnectException(MessageConstant.HUEB_NOT_CONNECT_ERROR);
+            }
+            // 处理响应
+            HttpEntity entity = response.getEntity();
+            BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
+            //        System.out.println(rd.readLine());
+            String responseJsonString=rd.readLine();
+            //处理成类
+            HuebCourseScheduleOfStudentJsonConvert huebStudentJsonConverter= JSONObject.parseObject(responseJsonString,HuebCourseScheduleOfStudentJsonConvert.class);
+            return huebStudentJsonConverter;
+        }
+    }
+
 
 
 

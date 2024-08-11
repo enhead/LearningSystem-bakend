@@ -61,6 +61,17 @@ public interface StudentService {
 
 
     /**
+     * 导入专业的教学执行计划的所有信息
+     * (huebImportTeachingPlanInfoData和huebImportAllMajorCourceAndPlan和在一起，
+     *  并使用业务来维护，把传播行为属性定义为总是新建（避免事务间相互影响），进一步避免重复导入)
+     * @param huebCookie
+     * @param yearOfEntry
+     * @param majorId
+     * @throws IOException
+     */
+    void huebImportMajorAllTeachingPlan(String huebCookie,String yearOfEntry,String majorId) throws IOException;
+
+    /**
      * 插入课程信息
      * @param course
      */

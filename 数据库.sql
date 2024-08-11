@@ -146,9 +146,8 @@ CREATE TABLE TeachingPlanCourseInfo
 -- 偷工减料版课表
 create table CourseScheduleOfStudent
 (
-    studentId   varchar(50)   not null comment '学号'
-        primary key,
-    courseSchedule json not null comment '当前学期学生对应的课表'
+    studentId       varchar(50) primary key comment '学号',
+    courseSchedule  json comment '当前学期学生对应的课表'
 );
 
 -- 建立索引
