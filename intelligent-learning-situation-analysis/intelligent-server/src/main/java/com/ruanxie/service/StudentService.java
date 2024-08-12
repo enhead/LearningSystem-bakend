@@ -9,6 +9,7 @@ import com.ruanxie.entity.TeachingPlanInfo;
 import com.ruanxie.entity.*;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
+import com.ruanxie.vo.student.MajorTeachingPlanInfoVO;
 
 import java.io.IOException;
 
@@ -102,15 +103,21 @@ public interface StudentService {
      */
     void save(String studentId,String CourseSchedule);
 
-    /**
-     * json数据存取测试
-     * @param jsonString
-     */
-    void save(String jsonString);
+//    /**
+//     * json数据存取测试
+//     * @param jsonString
+//     */
+//    void save(String jsonString);
 
     /**
      * 查询学生课程信息测试
      * @return
      */
     CourseScheduleOfStudent selectCourseScheduleOfStudent();
+
+    /**
+     * 查询专业教学执行计划
+     * @return
+     */
+    MajorTeachingPlanInfoVO getMajorTeachingPlanInfo();
 }

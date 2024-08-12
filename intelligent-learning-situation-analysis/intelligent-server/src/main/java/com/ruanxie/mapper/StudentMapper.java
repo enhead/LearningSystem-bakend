@@ -5,6 +5,7 @@ import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
 import com.ruanxie.entity.TeachingPlanInfo;
+import com.ruanxie.vo.student.TeachingPlanCourseInfoVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -53,11 +54,11 @@ public interface StudentMapper {
      */
     void saveCourseScheduleOfStudent(String studentId, String courseSchedule);
 
-    /**
-     * json数据存取测试
-     * @param jsonString
-     */
-    void saveJson(String jsonString);
+//    /**
+//     * json数据存取测试
+//     * @param jsonString
+//     */
+//    void saveJson(String jsonString);
 
     /**
      * 查询学生课程信息测试
@@ -77,5 +78,21 @@ public interface StudentMapper {
      * @param teachingPlanCourseInfoList
      */
     void saveTeachingPlanCourseInfoList(List<TeachingPlanCourseInfo> teachingPlanCourseInfoList);
+
+    List<Course> queryCourse();
+
+    /**
+     * 通过学号查询当前教学执行计划
+     * @param studentId
+     * @return
+     */
+    TeachingPlanInfo getTeachingPlanInfoByStudentId(String studentId);
+
+    /**
+     * 通过教学执行计划ID查询课程信息以及教学执行计划课程信息
+     * @param teachingPlanInfoId
+     * @return
+     */
+    List<TeachingPlanCourseInfoVO> getTeachingPlanCourseInfoVOByTeachingPlanInfoId(String teachingPlanInfoId);
 
 }

@@ -6,6 +6,7 @@ import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.result.Result;
 import com.ruanxie.service.StudentService;
+import com.ruanxie.vo.student.MajorTeachingPlanInfoVO;
 import com.ruanxie.vo.student.StudenGetHuebCaptchaVO;
 import com.ruanxie.vo.student.StudentHuebImportVO;
 import io.swagger.annotations.Api;
@@ -65,5 +66,15 @@ public class StudentController {
     WebDriver webDriver;
 
 
+    /**
+     * 查询专业教学执行计划
+     * @return
+     */
+    @GetMapping("/getMajorTeachingPlanInfo")
+    @ApiOperation("查询专业教学执行计划")
+    public Result<MajorTeachingPlanInfoVO> getMajorTeachingPlanInfo(){
+        MajorTeachingPlanInfoVO majorTeachingPlanInfoVO=studentService.getMajorTeachingPlanInfo();
+        return Result.success(majorTeachingPlanInfoVO);
+    }
 
 }

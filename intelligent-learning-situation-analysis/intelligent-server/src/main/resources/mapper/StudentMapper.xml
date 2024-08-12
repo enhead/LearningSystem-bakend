@@ -39,6 +39,11 @@
         on duplicate key
             update teachingPlanCourseInfoId=teachingPlanCourseInfoId
     </insert>
+
+    <select id="queryCourse" resultType="com.ruanxie.entity.Course">
+        select * from course;
+    </select>
+
     <insert id="saveCourseList" parameterType="java.util.List">
         INSERT INTO course(courseId, courseName, credit, courseNature, courseType, courseCategoryName, courseOwnershipName, totalLabHours, totalTheoryHours, totalPracticeHours)
         VALUES
@@ -81,26 +86,59 @@
             update studentId=studentId
     </insert>
 
-    <insert id="saveJson">
-        insert into testjson (json) values (#{jsonString})
-    </insert>
+<!--    <insert id="saveJson">-->
+<!--        insert into testjson (json) values (#{jsonString})-->
+<!--    </insert>-->
 
 
-    <resultMap id="courseScheduleMap" type="com.ruanxie.entity.CourseScheduleOfStudent">
-        <id property="studentId" column="studentId"/>
-        <result property="courseSchedule" column="courseSchedule" typeHandler="com.ruanxie.handle.JsonTypeHandler"/>
-    </resultMap>
+<!--    <resultMap id="courseScheduleMap" type="com.ruanxie.entity.CourseScheduleOfStudent">-->
+<!--        <id property="studentId" column="studentId"/>-->
+<!--        <result property="courseSchedule" column="courseSchedule" typeHandler="com.ruanxie.handle.JsonTypeHandler"/>-->
+<!--    </resultMap>-->
+
     <select id="selectCourseScheduleOfStudent" resultType="com.ruanxie.entity.CourseScheduleOfStudent">
         select studentId, courseSchedule
         from coursescheduleofstudent
     </select>
 
-      <select id="getTeachingPlanInfoByMajorNameAndYearOfentry" resultType="com.ruanxie.entity.TeachingPlanInfo">
+    <select id="getTeachingPlanInfoByMajorNameAndYearOfentry" resultType="com.ruanxie.entity.TeachingPlanInfo">
         SELECT *
         FROM TeachingPlanInfo
         WHERE majorName=#{majorName} and yearOfEntry=#{yearOfEntry}
     </select>
-
+    <select id="getTeachingPlanInfoByStudentId" resultType="com.ruanxie.entity.TeachingPlanInfo">
+        SELECT
+            TeachingPlanInfo.*
+        FROM
+            Student
+                JOIN TeachingPlanInfo ON Student.majorName = TeachingPlanInfo.majorName AND Student.yearOfEntry = TeachingPlanInfo.yearOfEntry
+        WHERE
+            Student.studentId = #{studentId};
+    </select>
+    <select id="getTeachingPlanCourseInfoVOByTeachingPlanInfoId"
+            resultType="com.ruanxie.vo.student.TeachingPlanCourseInfoVO">
+        SELECT
+            TeachingPlanCourseInfo.teachingPlanCourseInfoId,
+            TeachingPlanCourseInfo.courseId,
+            TeachingPlanCourseInfo.suggestedYear,
+            TeachingPlanCourseInfo.suggestedTerm,
+            TeachingPlanCourseInfo.coreCourseFlag,
+            Course.courseName,
+            Course.credit,
+            Course.courseNature,
+            Course.courseType,
+            Course.courseCategoryName,
+            Course.courseOwnershipName,
+            Course.totalLabHours,
+            Course.totalTheoryHours,
+            Course.totalPracticeHours
+        FROM
+            TeachingPlanCourseInfo
+                JOIN
+            Course ON TeachingPlanCourseInfo.courseId = Course.courseId
+        WHERE
+            TeachingPlanCourseInfo.teachingPlanInfoId = #{teachingPlanInfoId};
+    </select>
 
 </mapper>
 
