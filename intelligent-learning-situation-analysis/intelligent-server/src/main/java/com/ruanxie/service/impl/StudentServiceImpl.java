@@ -1,5 +1,6 @@
 package com.ruanxie.service.impl;
 
+import com.ruanxie.context.BaseContext;
 import com.ruanxie.dto.student.StudentHuebImportDTO;
 import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
@@ -12,6 +13,8 @@ import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
 import com.ruanxie.mapper.StudentMapper;
 import com.ruanxie.service.StudentService;
 import com.ruanxie.utils.HuebUtil;
+import com.ruanxie.vo.student.MajorTeachingPlanInfoVO;
+import com.ruanxie.vo.student.TeachingPlanCourseInfoVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -213,14 +216,15 @@ public class StudentServiceImpl implements StudentService {
         studentMapper.saveCourseScheduleOfStudent(studentId,courseSchedule);
     }
 
-    /**
-     * json数据存取测试
-     * @param jsonString
-     */
-    @Override
-    public void save(String jsonString) {
-        studentMapper.saveJson(jsonString);
-    }
+
+//    /**
+//     * json数据存取测试
+//     * @param jsonString
+//     */
+//    @Override
+//    public void save(String jsonString) {
+//        studentMapper.saveJson(jsonString);
+//    }
 
     /**
      * 查询学生课程信息测试
@@ -229,6 +233,25 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public CourseScheduleOfStudent selectCourseScheduleOfStudent() {
         return studentMapper.selectCourseScheduleOfStudent();
+    }
+
+    /**
+     * 查询专业教学执行计划
+     * @return
+     */
+    @Override
+    public MajorTeachingPlanInfoVO getMajorTeachingPlanInfo() {
+        String studentId= BaseContext.getCurrentId();
+
+        TeachingPlanInfo teachingPlanInfo=studentMapper.getTeachingPlanInfoByStudentId(studentId);
+
+        List<TeachingPlanCourseInfoVO> teachingPlanCourseInfoVOList=studentMapper.getTeachingPlanCourseInfoVOByTeachingPlanInfoId(teachingPlanInfo.getTeachingPlanInfoId());
+
+        MajorTeachingPlanInfoVO majorTeachingPlanInfoVO=new MajorTeachingPlanInfoVO();
+
+        BeanUtils.copyProperties(teachingPlanInfo,majorTeachingPlanInfoVO);
+        majorTeachingPlanInfoVO.setTeachingPlanCourseInfoVO(teachingPlanCourseInfoVOList);
+        return majorTeachingPlanInfoVO;
     }
 
     /**

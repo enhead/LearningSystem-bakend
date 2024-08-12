@@ -85,12 +85,12 @@ public class StudentControllerTest {
      * @param jsonString
      * @return
      */
-    @PostMapping("/jsonSaveTest")
-    @ApiOperation("json数据存取测试")
-    public String jsonSaveTest(@RequestBody String jsonString){
-        studentService.save(jsonString);
-        return BaseContext.getCurrentId();
-    }
+//    @PostMapping("/jsonSaveTest")
+//    @ApiOperation("json数据存取测试")
+//    public String jsonSaveTest(@RequestBody String jsonString){
+//        studentService.save(jsonString);
+//        return BaseContext.getCurrentId();
+//    }
 
     /**
      * 查询学生课程信息测试
@@ -102,14 +102,6 @@ public class StudentControllerTest {
         return studentService.selectCourseScheduleOfStudent();
     }
 
-//    @GetMapping("/coursePageQueryTest")
-//    @ApiOperation("分页查询课程信息并依据条件自定义排序测试")
-//    public Result<PageResult> coursePageQueryTest(CoursePageQueryDTO coursePageQueryDTO){
-//
-//        PageResult pageResult=studentService.coursePageQuery(coursePageQueryDTO);
-//
-//        return Result.success(pageResult);
-//
-//    }
+
 
 }
