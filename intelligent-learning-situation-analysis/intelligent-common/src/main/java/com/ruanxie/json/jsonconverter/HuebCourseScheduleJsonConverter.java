@@ -1,6 +1,7 @@
 package com.ruanxie.json.jsonconverter;
 
 import com.alibaba.fastjson.annotation.JSONField;
+import com.ruanxie.json.deserializer.ClassHourMarkDeserializer;
 import lombok.Data;
 
 @Data
@@ -47,7 +48,7 @@ public class HuebCourseScheduleJsonConverter {
     @JSONField(name = "kcxz")
     private String courseNature;
 
-    @JSONField(name = "xslxbj")
+    @JSONField(name = "xslxbj",deserializeUsing = ClassHourMarkDeserializer.class)
     private String classHourMark;
 
 }

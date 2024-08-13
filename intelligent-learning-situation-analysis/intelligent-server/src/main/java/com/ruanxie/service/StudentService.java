@@ -1,15 +1,13 @@
 package com.ruanxie.service;
 
+import com.ruanxie.dto.student.StudentGetCourseGradeDTO;
 import com.ruanxie.dto.student.StudentHuebImportDTO;
-import com.ruanxie.entity.*;
-import com.ruanxie.entity.Course;
-import com.ruanxie.entity.Student;
-import com.ruanxie.entity.TeachingPlanCourseInfo;
-import com.ruanxie.entity.TeachingPlanInfo;
 import com.ruanxie.entity.*;
 import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
 import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
+import com.ruanxie.result.PageResult;
 import com.ruanxie.vo.student.MajorTeachingPlanInfoVO;
+import com.ruanxie.vo.student.StudentGetCourseScheduleOfStudentVO;
 
 import java.io.IOException;
 
@@ -72,6 +70,20 @@ public interface StudentService {
      */
     void huebImportMajorAllTeachingPlan(String huebCookie,String yearOfEntry,String majorId) throws IOException;
 
+
+    /**
+     * 导入学生当前学年当前学期对应的课表
+     * @param huebCookie
+     */
+    void huebImportCourseScheduleOfStudent(String huebCookie) throws IOException;
+
+
+    /**
+     * 导入学生当前的成绩信息
+     * @param huebCookie
+     */
+    void huebImportCourseGradeOfStudent(String huebCookie,String schoolYear, String term) throws IOException;
+
     /**
      * 插入课程信息
      * @param course
@@ -120,4 +132,17 @@ public interface StudentService {
      * @return
      */
     MajorTeachingPlanInfoVO getMajorTeachingPlanInfo();
+
+    /**
+     * 查询当前学年当前学期的学生课表
+     * @return
+     */
+    StudentGetCourseScheduleOfStudentVO getStudentGetCourseScheduleOfStudentVO();
+
+    /**
+     * 查询课程成绩
+     * @param studentGetCourseGradeDTO
+     * @return
+     */
+    PageResult getCourseGrade(StudentGetCourseGradeDTO studentGetCourseGradeDTO);
 }

@@ -1,20 +1,27 @@
 package com.ruanxie.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.ruanxie.context.BaseContext;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.annotation.JSONField;
+import com.alibaba.fastjson.serializer.SerializeConfig;
+import com.alibaba.fastjson.serializer.SerializerFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruanxie.context.BaseContext;
+import com.ruanxie.dto.QueryModel;
+import com.ruanxie.dto.student.StudentGetCourseGradeDTO;
 import com.ruanxie.dto.student.StudentHuebImportDTO;
 import com.ruanxie.entity.*;
-import com.ruanxie.entity.Course;
-import com.ruanxie.entity.Student;
-import com.ruanxie.entity.TeachingPlanCourseInfo;
-import com.ruanxie.entity.TeachingPlanInfo;
-import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
-import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
-import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
+import com.ruanxie.json.jsonconverter.*;
 import com.ruanxie.mapper.StudentMapper;
+import com.ruanxie.result.PageResult;
 import com.ruanxie.service.StudentService;
 import com.ruanxie.utils.HuebUtil;
 import com.ruanxie.vo.student.MajorTeachingPlanInfoVO;
+import com.ruanxie.vo.student.StudentCourseGradeVO;
 import com.ruanxie.vo.student.TeachingPlanCourseInfoVO;
+import com.ruanxie.vo.student.StudentGetCourseScheduleOfStudentVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,17 +69,26 @@ public class StudentServiceImpl implements StudentService {
      */
     @Override
     public void huebImportAllData(String huebCookie) throws IOException {
+        //导入学生的基本信息
         HuebStudentJsonConverter huebStudentJsonConverter=huebImportStudentData(huebCookie);
+
+        //导入专业的教学执行计划
 //        HuebTeachingPlanInfoJsonConverter huebTeachingPlanInfoJsonConverter=huebImportTeachingPlanInfoData(huebCookie,huebStudentJsonConverter.getYearOfEntry(),huebStudentJsonConverter.getMajorId());
 //        huebImportAllMajorCourceAndPlan(huebCookie,huebTeachingPlanInfoJsonConverter.getTeachingPlanInfoId());
-        //将上面操作合并为事务
+            //将上面操作合并为事务
         TeachingPlanInfo teachingPlanInfo=studentMapper.getTeachingPlanInfoByMajorNameAndYearOfentry(huebStudentJsonConverter.getMajorName(),huebStudentJsonConverter.getYearOfEntry());
-                                                                                                        //小小注意下：数据库中用的都是专业名称
-        log.info("当前专业对应的教学执行计划：{}",teachingPlanInfo);
+                                        //小小注意下：数据库中用的都是专业名称
+//        log.info("当前专业对应的教学执行计划：{}",teachingPlanInfo);
         if(teachingPlanInfo==null){
             log.info("导入专业的教学执行计划信息...");
             huebImportMajorAllTeachingPlan(huebCookie,huebStudentJsonConverter.getYearOfEntry(),huebStudentJsonConverter.getMajorId());
         }
+
+        //导入学生当前学年的课表信息
+        huebImportCourseScheduleOfStudent(huebCookie);
+
+        //导入学生所有的成绩信息
+        huebImportCourseGradeOfStudent(huebCookie,null,null);
     }
 
     /**
@@ -177,6 +193,62 @@ public class StudentServiceImpl implements StudentService {
     }
 
     /**
+     * 导入学生当前学年当前学期对应的课表
+     * @param huebCookie
+     */
+    @Override
+    public void huebImportCourseScheduleOfStudent(String huebCookie) throws IOException {
+        //获取到对应课表数据
+        HuebCourseScheduleOfStudentJsonConvert huebCourseScheduleOfStudentJsonConvert = huebUtil.getHuebCourseScheduleOfStudentJsonConvert(huebCookie);
+
+        //将课表数据转化为json格式
+        // 这个bug没有解决：这里又用Jackson的原因是因为，fastjson序列化时，没办法忽视@JSONField注解，还是会按这个序列化，而不是按原来的属性名
+//        String courseScheduleJson = JSON.toJSONString(huebCourseScheduleOfStudentJsonConvert, SerializerFeature.WriteNonStringKeyAsString);
+//                    //设置完第二个参数：`fastjson 会使用类中的属性名而不是 @JSONField 注解中的名字。
+//        System.out.println(courseScheduleJson);
+        ObjectMapper objectMapper = new ObjectMapper();
+        String courseScheduleJson = objectMapper.writeValueAsString(huebCourseScheduleOfStudentJsonConvert);
+
+        //存入数据库中
+        String studentId = BaseContext.getCurrentId();//必须学生端才能使用这个
+        studentMapper.saveCourseScheduleOfStudent(studentId,courseScheduleJson);
+    }
+
+    /**
+     * 导入学生当前的成绩信息
+     * @param huebCookie
+     */
+    @Override
+    public void huebImportCourseGradeOfStudent(String huebCookie,String schoolYear, String term) throws IOException {
+        //获取到当前的课表
+        List<HuebCourseGradeOfStudentJsonConvert> huebCourseGradeOfStudentJsonConvertList = huebUtil.getHuebCourseGradeOfStudentJsonConvertList(huebCookie,null,null);
+
+        // 用于存储 TeachingClass 实体类的列表
+        List<TeachingClass> teachingClassList = new ArrayList<>();
+        // 用于存储 Enrollment 实体类的列表
+        List<Enrollment> enrollmentList = new ArrayList<>();
+
+        //将河北经贸大学的成绩信息转存到数据库中
+        for (HuebCourseGradeOfStudentJsonConvert huebCourseScheduleOfStudentJsonConvert:huebCourseGradeOfStudentJsonConvertList){
+            // 创建并设置 TeachingClass 实体类对象
+            TeachingClass teachingClass = new TeachingClass();
+            BeanUtils.copyProperties(huebCourseScheduleOfStudentJsonConvert,teachingClass);
+            teachingClassList.add(teachingClass);
+
+            // 创建并设置 Enrollment 实体类对象
+            Enrollment enrollment = new Enrollment();
+            BeanUtils.copyProperties(huebCourseScheduleOfStudentJsonConvert,enrollment);
+            enrollmentList.add(enrollment);
+        }
+
+        // 将列表存到数据库中
+        studentMapper.saveTeachingClassList(teachingClassList);
+        studentMapper.saveEnrollmentList(enrollmentList);
+
+    }
+
+
+    /**
      * 插入学生信息
      * @param student
      */
@@ -232,7 +304,42 @@ public class StudentServiceImpl implements StudentService {
      */
     @Override
     public CourseScheduleOfStudent selectCourseScheduleOfStudent() {
-        return studentMapper.selectCourseScheduleOfStudent();
+        return studentMapper.getCourseScheduleOfStudent("1");
+    }
+
+    /**
+     * 查询当前学年当前学期的学生课表
+     * @return
+     */
+    @Override
+    public StudentGetCourseScheduleOfStudentVO getStudentGetCourseScheduleOfStudentVO() {
+        String studentId=BaseContext.getCurrentId();
+        CourseScheduleOfStudent courseScheduleOfStudent=studentMapper.getCourseScheduleOfStudent(studentId);
+        //这里感觉复制有点冗余了
+        StudentGetCourseScheduleOfStudentVO studentGetCourseScheduleOfStudentVO=new StudentGetCourseScheduleOfStudentVO(studentId,courseScheduleOfStudent.getCourseSchedule());
+        return studentGetCourseScheduleOfStudentVO;
+    }
+
+    /**
+     * 查询课程成绩
+     * @param studentGetCourseGradeDTO
+     * @return
+     */
+    @Override
+    public PageResult getCourseGrade(StudentGetCourseGradeDTO studentGetCourseGradeDTO) {
+        QueryModel queryModel=studentGetCourseGradeDTO.getQueryModel();
+        //分页查询设置
+        PageHelper.startPage(queryModel.getPageNum(),queryModel.getPageSize(),queryModel.getSortOrder());
+        //设置查询成绩的条件
+        String studentId=BaseContext.getCurrentId();
+        String schoolYear=studentGetCourseGradeDTO.getSchoolYear();
+        String term = studentGetCourseGradeDTO.getTerm();
+        String courseNature = studentGetCourseGradeDTO.getCourseNature();
+        Page<StudentCourseGradeVO> page =  studentMapper.getCourseGradeOfStudent(studentId, schoolYear, term, courseNature);
+        //获取查询结果
+        long total=page.getTotal();
+        List<StudentCourseGradeVO> studentCourseGradeVOList=page.getResult();
+        return new PageResult(total,studentCourseGradeVOList);
     }
 
     /**

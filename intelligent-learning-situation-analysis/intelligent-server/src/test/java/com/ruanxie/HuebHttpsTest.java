@@ -4,12 +4,11 @@ package com.ruanxie;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ruanxie.constant.HuebConstant.HuebRequestParamConstants;
 import com.ruanxie.constant.HuebConstant.HuebResponseJsonConstant;
 import com.ruanxie.constant.HuebConstant.HuebUrlConstant;
-import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
-import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
-import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
+import com.ruanxie.json.jsonconverter.*;
 import com.ruanxie.properties.CollegeProperties;
 import com.ruanxie.properties.WebDriverProperties;
 import com.ruanxie.service.StudentService;
@@ -152,7 +151,51 @@ public class HuebHttpsTest {
             studentService.huebImportAllMajorCourceAndPlan(huebCookie, "20224511");
         }
     }
+
+    /**
+     * 将实体类转换为json，但是发现失败了，这里不想让@JSONField(name = "")生效，但是它一直会生效
+     * @throws IOException
+     */
     @Test void testHuebUtilGetHuebCourseScheduleOfStudentJsonConvert() throws IOException {
-        System.out.println(huebUtil.getHuebCourseScheduleOfStudentJsonConvert(scanner.next()));
+//        TODO 未解决：这里又用Jackson的原因是因为，fastjson序列化时，没办法忽视@JSONField注解，还是会按这个序列化，而不是按原来的属性名
+        String huebCookie= scanner.next();
+//        //获取到对应课表数据
+        HuebCourseScheduleOfStudentJsonConvert huebCourseScheduleOfStudentJsonConvert = huebUtil.getHuebCourseScheduleOfStudentJsonConvert(huebCookie);
+//        //将课表数据转化为json格式
+//        SerializeConfig serializeConfig = new SerializeConfig();
+//        serializeConfig.setAsmEnable(false);
+////        String courseScheduleJson = JSON.toJSONString(huebCourseScheduleOfStudentJsonConvert,serializeConfig, SerializerFeature.WriteNonStringKeyAsString);
+//        // 将课表数据转化为 JSON 格式
+//        String courseScheduleJson = JSON.toJSONString(huebCourseScheduleOfStudentJsonConvert, serializeConfig, SerializerFeature.WriteMapNullValue, SerializerFeature.UseSingleQuotes);
+//        //设置完第二个参数：`fastjson 会使用类中的属性名而不是 @JSONField 注解中的名字。
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        String courseScheduleJson = objectMapper.writeValueAsString(huebCourseScheduleOfStudentJsonConvert);
+        System.out.println(courseScheduleJson);
+    }
+
+    @Test
+    public void test_huebImportCourseScheduleOfStudent() throws IOException {
+        studentService.huebImportCourseScheduleOfStudent(scanner.next());
+
+    }
+
+    @Test
+    public void test_HuebUtil_getCurrentHuebCourseGradeOfStudentJsonConvertList() throws IOException {
+        String huebCookie= scanner.next();
+        List<HuebCourseGradeOfStudentJsonConvert> currentHuebCourseGradeOfStudentJsonConvertList = huebUtil.getHuebCourseGradeOfStudentJsonConvertList(huebCookie,null,null);
+        System.out.println(currentHuebCourseGradeOfStudentJsonConvertList);
+
+    }
+
+    /**
+     * 完善和debug，把null存为0
+     * @throws IOException
+     */
+    @Test
+    public void test_HuebCourse() throws IOException {
+        String huebCookie= scanner.next();
+        List<HuebTeachingPlanCourseInfoJsonConverter> huebTeachingPlanCourseInfoJsonConverterList = huebUtil.getHuebTeachingPlanCourseInfoJsonConverterList(huebCookie, "20224511");
+        System.out.println(huebTeachingPlanCourseInfoJsonConverterList);
     }
 }

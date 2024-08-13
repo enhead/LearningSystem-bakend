@@ -33,8 +33,8 @@ public class User {
     public static final Map<String, RoleInfo> roleMapping = new HashMap<>();
     static {
         // 初始化角色到 RoleInfo 的映射
-        roleMapping.put("1", new RoleInfo("学生", "/student"));
-        roleMapping.put("2", new RoleInfo("教学管理员", "/teaching"));
+        roleMapping.put("1", new RoleInfo("学生", "/api/student"));
+        roleMapping.put("2", new RoleInfo("教学管理员", "/api/teaching"));
     }
 
 }

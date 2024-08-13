@@ -90,15 +90,47 @@
 <!--        insert into testjson (json) values (#{jsonString})-->
 <!--    </insert>-->
 
+    <insert id="saveTeachingClassList" parameterType="java.util.List">
+        INSERT INTO TeachingClass(teachingClassId, teachingClassName, courseId)
+        VALUES
+        <foreach collection="teachingClassList" item="teachingClass" separator=",">
+            (#{teachingClass.teachingClassId},
+            #{teachingClass.teachingClassName},
+            #{teachingClass.courseId})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            teachingClassId=teachingClassId
+    </insert>
+<!--  这里把教学班组成完成删掉了  -->
 
-<!--    <resultMap id="courseScheduleMap" type="com.ruanxie.entity.CourseScheduleOfStudent">-->
+    <insert id="saveEnrollmentList" parameterType="java.util.List">
+        INSERT INTO Enrollment(teachingClassId, studentId, examType, grade, schoolYear, term)
+        VALUES
+        <foreach collection="enrollmentList" item="enrollment" separator=",">
+            (#{enrollment.teachingClassId},
+            #{enrollment.studentId},
+            #{enrollment.examType},
+            #{enrollment.grade},
+            #{enrollment.schoolYear},
+            #{enrollment.term})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            teachingClassId = teachingClassId,
+            studentId = studentId
+    </insert>
+
+
+
+
+
+    <!--    <resultMap id="courseScheduleMap" type="com.ruanxie.entity.CourseScheduleOfStudent">-->
 <!--        <id property="studentId" column="studentId"/>-->
 <!--        <result property="courseSchedule" column="courseSchedule" typeHandler="com.ruanxie.handle.JsonTypeHandler"/>-->
 <!--    </resultMap>-->
-
-    <select id="selectCourseScheduleOfStudent" resultType="com.ruanxie.entity.CourseScheduleOfStudent">
+    <select id="getCourseScheduleOfStudent" resultType="com.ruanxie.entity.CourseScheduleOfStudent">
         select studentId, courseSchedule
         from coursescheduleofstudent
+        where studentId=#{studentId}
     </select>
 
     <select id="getTeachingPlanInfoByMajorNameAndYearOfentry" resultType="com.ruanxie.entity.TeachingPlanInfo">
@@ -139,6 +171,55 @@
         WHERE
             TeachingPlanCourseInfo.teachingPlanInfoId = #{teachingPlanInfoId};
     </select>
+
+
+<!--TODO 学习：mybatis的多表查询 resultMap标签，association标签-->
+<!-- 这里用的是内连接，感觉用左外连接会好一点 -->
+<!-- 这里多表查询，封装了起来了很多查表语句  -->
+    <sql id="getEnrollmentByStudentIdAndSchoolYearAndTerm">
+        SELECT *
+        FROM Enrollment
+        <where>
+            studentId = #{studentId}
+            <if test="schoolYear != null and schoolYear != ''">
+                AND schoolYear = #{schoolYear}
+            </if>
+            <if test="term != null and term != ''">
+                AND term =#{term}
+            </if>
+        </where>
+    </sql>
+    <select id="getCourseGradeOfStudent"
+            resultType="com.ruanxie.vo.student.StudentCourseGradeVO">
+        SELECT
+        Enrollment.studentId,
+        Enrollment.examType,
+        Enrollment.grade,
+        Enrollment.schoolYear,
+        Enrollment.term,
+        TeachingClass.teachingClassId,
+        TeachingClass.teachingClassName,
+        Course.courseId,
+        Course.courseName,
+        Course.credit,
+        Course.courseNature,
+        Course.courseType,
+        Course.courseCategoryName
+        FROM
+            (<include refid="getEnrollmentByStudentIdAndSchoolYearAndTerm"/>) Enrollment
+        JOIN Teachingclass
+            ON Enrollment.teachingClassId = TeachingClass.teachingClassId
+            -- 连接 Course 表，基于课程 ID 进行连接
+        JOIN Course
+            ON TeachingClass.courseId = Course.courseId
+        <where>
+            <if test="courseNature != null and courseNature != ''">
+                AND courseNature = #{courseNature}
+            </if>
+        </where>
+    </select>
+
+
 
 </mapper>
 
