@@ -1,10 +1,14 @@
 package com.ruanxie.mapper;
 
+import com.github.pagehelper.Page;
+import com.ruanxie.dto.student.StudentGetCourseGradeDTO;
 import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;
 import com.ruanxie.entity.TeachingPlanCourseInfo;
 import com.ruanxie.entity.TeachingPlanInfo;
+import com.ruanxie.vo.student.StudentCourseGradeVO;
+import com.ruanxie.vo.student.StudentGetCourseScheduleOfStudentVO;
 import com.ruanxie.vo.student.TeachingPlanCourseInfoVO;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -53,6 +57,7 @@ public interface StudentMapper {
      * @param courseSchedule
      */
     void saveCourseScheduleOfStudent(String studentId, String courseSchedule);
+            //这里有点想改为了Object类型
 
 //    /**
 //     * json数据存取测试
@@ -61,10 +66,11 @@ public interface StudentMapper {
 //    void saveJson(String jsonString);
 
     /**
-     * 查询学生课程信息测试
+     * 查询学生的个人课表
+     * @param studentId
      * @return
      */
-    CourseScheduleOfStudent selectCourseScheduleOfStudent();
+    CourseScheduleOfStudent getCourseScheduleOfStudent(String studentId);
 
 
     /**
@@ -78,6 +84,20 @@ public interface StudentMapper {
      * @param teachingPlanCourseInfoList
      */
     void saveTeachingPlanCourseInfoList(List<TeachingPlanCourseInfo> teachingPlanCourseInfoList);
+
+    /**
+     * 保存教学班列表
+     * (这个几乎不会变动的，发生主键冲突直接跳过)
+     * @param teachingClassList
+     */
+    void saveTeachingClassList(List<TeachingClass> teachingClassList);
+
+    /**
+     * 保存学生修读信息列表
+     * (当前设计成发生主键冲突时，直接跳过)
+     * @param enrollmentList
+     */
+    void saveEnrollmentList(List<Enrollment> enrollmentList);
 
     List<Course> queryCourse();
 
@@ -95,4 +115,13 @@ public interface StudentMapper {
      */
     List<TeachingPlanCourseInfoVO> getTeachingPlanCourseInfoVOByTeachingPlanInfoId(String teachingPlanInfoId);
 
+    /**
+     * 根据条件查询学生成绩(设置分页的了)
+     * @param studentId
+     * @param schoolYear
+     * @param term
+     * @param courseNature
+     * @return
+     */
+    Page<StudentCourseGradeVO> getCourseGradeOfStudent(String studentId, String schoolYear, String term, String courseNature);
 }

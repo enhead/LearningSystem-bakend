@@ -1,14 +1,10 @@
 package com.ruanxie.json.jsonconverter;
 
 import com.alibaba.fastjson.annotation.JSONField;
-import com.alibaba.fastjson.parser.DefaultJSONParser;
-import com.alibaba.fastjson.parser.JSONToken;
-import com.alibaba.fastjson.parser.deserializer.ObjectDeserializer;
 import com.ruanxie.json.deserializer.BooleanDeserializer;
-import com.ruanxie.json.deserializer.CharDeserializer;
+import com.ruanxie.json.deserializer.CourseTypeDeserializer;
+import com.ruanxie.json.deserializer.IntegerZeroDeserializer;
 import lombok.Data;
-
-import java.lang.reflect.Type;
 
 /**
  * 完整的教学执行计划的查询（包含记录：课程表和教学计划课程信息表）
@@ -28,7 +24,8 @@ public class HuebTeachingPlanCourseInfoJsonConverter {
     @JSONField(name = "kcxzmc")
     private String courseNature;
 
-    @JSONField(name = "kcxzdm")
+    //TODO 这里还没还有测试
+    @JSONField(name = "xdlxm",deserializeUsing = CourseTypeDeserializer.class)
     private String courseType;
 
     @JSONField(name = "kclbmc")
@@ -37,14 +34,16 @@ public class HuebTeachingPlanCourseInfoJsonConverter {
     @JSONField(name = "kcgsmc")//这个字段还需要额外从课表中获取
     private String courseOwnershipName;
 
-    @JSONField(name = "xsdm_01")
-    private Integer totalTheoryHours;
+    //TODO 失败：如果不存在这个字段，设置为0，用反序列器失败了
+    // 这里用的int，因为这个默认值为0
+    @JSONField(name = "xsdm_01")//,deserializeUsing = IntegerZeroDeserializer.class)
+    private int totalTheoryHours;
 
-    @JSONField(name = "xsdm_02")
-    private Integer totalLabHours;
+    @JSONField(name = "xsdm_02")//,deserializeUsing = IntegerZeroDeserializer.class)
+    private int totalLabHours;
 
-    @JSONField(name="xsdm_04")
-    private Integer totalPraticeHours;
+    @JSONField(name="xsdm_04")//,deserializeUsing = IntegerZeroDeserializer.class)
+    private int totalPracticeHours;
 
 
     //下面这些是教学执行计划-课程信息的内容

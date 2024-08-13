@@ -7,10 +7,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.ruanxie.constant.HuebConstant.*;
 import com.ruanxie.constant.MessageConstant;
 import com.ruanxie.exception.HuebNotConnectException;
-import com.ruanxie.json.jsonconverter.HuebCourseScheduleOfStudentJsonConvert;
-import com.ruanxie.json.jsonconverter.HuebStudentJsonConverter;
-import com.ruanxie.json.jsonconverter.HuebTeachingPlanCourseInfoJsonConverter;
-import com.ruanxie.json.jsonconverter.HuebTeachingPlanInfoJsonConverter;
+import com.ruanxie.json.jsonconverter.*;
 import com.ruanxie.properties.CollegeProperties;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +28,6 @@ import org.springframework.stereotype.Component;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -385,8 +381,9 @@ public class HuebUtil {
         HttpPost httpPost = new HttpPost(huebUrl);
         httpPost.setHeader(HuebRequestHeaderConstants.COOKIE_HEADER,huebCookie);
             // 将参数编码为表单实体
-        httpPost.setEntity(new UrlEncodedFormEntity(params));
-
+        if(params != null){
+            httpPost.setEntity(new UrlEncodedFormEntity(params));
+        }
         // 使用 try-with-resources 确保资源自动关闭，防止出现阻塞状态
             // 执行 HTTP Post 请求
         try(CloseableHttpResponse response = httpClient.execute(httpPost)){
@@ -500,11 +497,25 @@ public class HuebUtil {
         return teachingPlanCourseInfoJsonConverterList;
     }
 
-    //设计到课表的都有点特殊，因为它返回的json有点特殊，代码跟上面请求课表的没有很大的区别
+    public List<HuebCourseGradeOfStudentJsonConvert> getHuebCourseGradeOfStudentJsonConvertList(String huebCookie, String schoolYear, String term) throws IOException {
+        //设置对应的请求体
+        List<NameValuePair> params = new ArrayList<>();
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.QUERY_MODEL_SHOW_COUNT_PARAM,HuebRequestParamConstants.QUERY_MODEL_SHOW_COUNT_PARAM_MAX_VALUE));
+        //可以为空，但是一定要传
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.SCHOOL_YEAR_PARAM,schoolYear));
+        params.add(new BasicNameValuePair(HuebRequestParamConstants.TERM_PARAM,term));
+
+        //发请求获取json数据，并转为实体类
+        List<HuebCourseGradeOfStudentJsonConvert> currentHuebCourseGradeOfStudentJsonConvertsList=getHuebJsonConverterObject(HuebUrlConstant.COURCES_GRADE_OF_STUDENT_URL,huebCookie,params, HuebCourseGradeOfStudentJsonConvert.class);
+        return currentHuebCourseGradeOfStudentJsonConvertsList;
+    }
+
+
+    //涉及到课表的都有点特殊，因为它返回的json有点特殊，代码跟上面请求课表的没有很大的区别
 
     /**
      * 获取到学生当前学年当前学期的课表数据
-     * @param cookie
+     * @param huebCookie
      * @return
      * @throws IOException
      */
@@ -536,11 +547,4 @@ public class HuebUtil {
             return huebStudentJsonConverter;
         }
     }
-
-
-
-
-
-
-
 }

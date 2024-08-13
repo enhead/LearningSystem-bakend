@@ -27,7 +27,7 @@ import java.util.Map;
  * 用户相关接口
  */
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/user")
 @Api(tags = "用户相关接口")
 @Slf4j
 public class UserController {

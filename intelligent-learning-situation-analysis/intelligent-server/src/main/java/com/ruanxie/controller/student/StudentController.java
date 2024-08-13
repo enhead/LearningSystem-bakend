@@ -1,28 +1,29 @@
 package com.ruanxie.controller.student;
 
-import com.ruanxie.context.BaseContext;
+import com.ruanxie.dto.student.StudentGetCourseGradeDTO;
 import com.ruanxie.dto.student.StudentHuebImportDTO;
-import com.ruanxie.entity.Course;
-import com.ruanxie.entity.Student;
+import com.ruanxie.result.PageResult;
 import com.ruanxie.result.Result;
 import com.ruanxie.service.StudentService;
-import com.ruanxie.vo.student.MajorTeachingPlanInfoVO;
-import com.ruanxie.vo.student.StudenGetHuebCaptchaVO;
-import com.ruanxie.vo.student.StudentHuebImportVO;
+import com.ruanxie.vo.student.*;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.openqa.selenium.WebDriver;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 
+//TODO 当时设计的时候没有想到请求路径的改动，这里代码的冗余有点严重，急需优化一下。
+//	例如：发生了改动，配置文件的拦截需要改动，同时如果有设置角色对应的请求路径的话，也需要改动，一下子需要同时改动好多地方。
+//	可能的解决方案：需要想想，能不能将请求的路径开头放在配置文件中 或者 与控制层的类对应 或者 使用常量类
+//	以后需要尽可能的避免直接使用常量了
+
 /**
  * 学生端
  */
 @RestController
-@RequestMapping("/student")
+@RequestMapping("/api/student")
 @Slf4j
 @Api(tags = "学生端")
 public class StudentController {
@@ -61,9 +62,21 @@ public class StudentController {
         return Result.success(studentHuebImportVO);
     }
 
+    //教务查询相关接口
 
-    @Autowired
-    WebDriver webDriver;
+    /**
+     * 获取到当前学年当前学期学生个人的课表
+     * @return
+     */
+    @GetMapping("/getCourseScheduleOfStudent")
+    @ApiOperation("获取到当前学年当前学期学生个人的课表")
+    public Result<StudentGetCourseScheduleOfStudentVO> getCourseScheduleOfStudent(){
+        log.info("获取到个人课表...");
+        StudentGetCourseScheduleOfStudentVO studentGetCourseScheduleOfStudentVO =studentService.getStudentGetCourseScheduleOfStudentVO();
+        return Result.success(studentGetCourseScheduleOfStudentVO);
+    }
+
+
 
 
     /**
@@ -75,6 +88,19 @@ public class StudentController {
     public Result<MajorTeachingPlanInfoVO> getMajorTeachingPlanInfo(){
         MajorTeachingPlanInfoVO majorTeachingPlanInfoVO=studentService.getMajorTeachingPlanInfo();
         return Result.success(majorTeachingPlanInfoVO);
+    }
+
+    /**
+     * 查询学生成绩
+     * @param studentGetCourseGradeDTO
+     * @return
+     */
+    @GetMapping("/getCourseGrade")
+    @ApiOperation("查询学生成绩")
+    public Result< PageResult > getCourseGrade(@RequestBody StudentGetCourseGradeDTO studentGetCourseGradeDTO){
+        log.info("查询学生成绩，参数为：{}",studentGetCourseGradeDTO);
+        PageResult pageResult=studentService.getCourseGrade(studentGetCourseGradeDTO);
+        return Result.success(pageResult);
     }
 
 }

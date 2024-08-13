@@ -47,7 +47,7 @@ CREATE TABLE Teacher
 CREATE TABLE Course (
     courseId               VARCHAR(50) PRIMARY KEY COMMENT '课程号ID',
     courseName             VARCHAR(100) COMMENT '课程名称',
-    credit                 FLOAT COMMENT '学分，保留1位小数',
+    credit                 FLOAT COMMENT '学分，保留2位小数',
     courseNature           VARCHAR(5) COMMENT '课程性质名称：必修、限选、任选',
     courseType             VARCHAR(5) COMMENT '课程标记：主修、辅修',
     courseCategoryName     VARCHAR(20) COMMENT '课程类别名称：全校基础课、公共基础课、任意选修课等',
@@ -62,6 +62,7 @@ CREATE TABLE Course (
 
 -- (课表能查)(发现会有点问题，实践课记录不了)
 -- 最终打算大部分字段：在教学执行计划的课程信息中查，然后课程归属在成绩表中查
+# TODO 待解决：就是课程归属这个字段，目前就发现只有课表能查，并且这个字段对后面的功能也只有选修才用得到，其他的还用不到，可能要考虑删掉了
 
 
 CREATE TABLE TeachingClass
@@ -69,13 +70,13 @@ CREATE TABLE TeachingClass
     teachingClassId          VARCHAR(50) PRIMARY KEY COMMENT '教学班ID',
     teachingClassName        VARCHAR(150) COMMENT '教学班名称',
 
-    courseId                 VARCHAR(50) COMMENT '课程号ID,逻辑外键',
+    courseId                 VARCHAR(50) COMMENT '课程号ID,逻辑外键'
     -- schoolYear               VARCHAR(10) COMMENT '学年名称 例如"2023-2024"',# 这里会跟下面有点冗余了
     -- termName                 CHAR(1) COMMENT '学期名称',
     # 这里感觉修读那边已经有了，这里的学年和学期名感觉不是特别有必要
-    teachingClassComposition VARCHAR(100) COMMENT '教学班级组成，例如："软工22_1;软工22_2";"无";"2022"'
+    -- teachingClassComposition VARCHAR(100) COMMENT '教学班级组成，例如："软工22_1;软工22_2";"无";"2022"'
 );
--- 成绩表查
+-- 课表中都有，成绩表中缺教学班组成，这里打算把教学班组成先删了
 
 
 CREATE TABLE Enrollment
@@ -86,8 +87,8 @@ CREATE TABLE Enrollment
     examType        VARCHAR(30) COMMENT '考试性质 例如"正常考试";"补考一"',
     -- grade CHAR(1) COMMENT '成绩',
     grade           CHAR(10) COMMENT '成绩 一般为保留一位的浮点型；但是也可能为"缺考"',
-    schoolYear      VARCHAR(10) COMMENT '学年名 例如"2023-2024"',
-    term            CHAR(2) COMMENT '学期名称',
+    schoolYear      VARCHAR(10) COMMENT '学年名 例如"2023",表示的是从2023-2024这个跨度的学年的    ',
+    term            CHAR(1) COMMENT '学期名称',
     -- retakeFlag CHAR(1) COMMENT '重修标记' # 不考虑了砍掉，有点稀有
     -- 绩点和学分绩点可根据需要计算推导
     PRIMARY KEY (teachingClassId, studentId) COMMENT '主键由教学班ID和学号组成'
@@ -152,7 +153,7 @@ create table CourseScheduleOfStudent
 
 -- 建立索引
 CREATE INDEX idx_teachingClassId ON TeachingClassSchedule (teachingClassId);
-CREATE INDEX idx_majorName ON TeachingPlanInfo (majorName);
+CREATE INDEX idx_majorName ON TeachingPlanInfo (majorName, yearOfEntry);
 CREATE INDEX idx_teachingPlanInfoId ON TeachingPlanCourseInfo (teachingPlanInfoId);
 
 insert into User values ('202222450342','wawu','123456','1');

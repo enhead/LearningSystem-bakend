@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 教学管理端
  */
 @RestController
-@RequestMapping("/teaching")
+@RequestMapping("/api/teaching")
 @Slf4j
 public class TeachingController {
     @Autowired

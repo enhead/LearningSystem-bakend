@@ -153,9 +153,14 @@
         <dependency>
             <groupId>net.lightbody.bmp</groupId>
             <artifactId>browsermob-core</artifactId>
+
         </dependency>
 
-
+        <!--还是转化为json-->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
     </dependencies>
 
     <!--dependencyManagement本模块不进行版本管理，统一交给父模块-->
