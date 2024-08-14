@@ -153,7 +153,6 @@
         <dependency>
             <groupId>net.lightbody.bmp</groupId>
             <artifactId>browsermob-core</artifactId>
-
         </dependency>
 
         <!--还是转化为json-->

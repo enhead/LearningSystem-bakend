@@ -9,12 +9,13 @@ import java.util.Map;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class User {
     private String accountId;
     private String username;
     private String password;
     private String role;
-
+    private String avatar;
 
 
 

@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 @Data
-@Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @ApiModel(description = "用户登录返回的数据格式")
 public class UserLoginVO implements Serializable {
     @ApiModelProperty("账号")
@@ -23,4 +23,6 @@ public class UserLoginVO implements Serializable {
     private String username;
     @ApiModelProperty("jwt令牌")
     private String token;
+    @ApiModelProperty("头像")
+    private String avatar;
 }

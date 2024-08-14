@@ -12,6 +12,5 @@ public interface UserMapper {
      * @param selectUser
      * @return
      */
-    @Select("select * from user where accountId=#{accountId} and password=#{password} and role=#{role}")
     User get(User selectUser);
 }
