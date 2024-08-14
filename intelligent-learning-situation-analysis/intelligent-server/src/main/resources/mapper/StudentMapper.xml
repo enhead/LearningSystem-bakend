@@ -6,10 +6,6 @@
         (#{studentId},#{studentName},#{majorName},#{className},#{yearOfEntry})
         on duplicate key
             update studentId=studentId
-#                              studentName=studentName,
-#                              majorName=majorName,
-#                              className=className,
-#                              yearOfEntry=yearOfEntry
     </insert>
     
     <insert id="saveCourse" parameterType="com.ruanxie.entity.Course">
@@ -17,15 +13,6 @@
          (#{courseId}, #{courseName}, #{credit}, #{courseNature}, #{courseType}, #{courseCategoryName}, #{courseOwnershipName}, #{totalLabHours}, #{totalTheoryHours}, #{totalPracticeHours})
         on duplicate key
             update courseId=courseId
-#                    courseName=courseName,
-#                    credit=credit,
-#                    courseNature=courseNature,
-#                    courseType=courseType,
-#                    courseCategoryName=courseCategoryName,
-#                    courseOwnershipName=courseOwnershipName,
-#                    totalLabHours=totalLabHours,
-#                    totalTheoryHours=totalTheoryHours,
-#                    totalPracticeHours=totalPracticeHours
     </insert>
     <insert id="saveTeachingPlanInfo" parameterType="com.ruanxie.entity.TeachingPlanInfo">
         insert into TeachingPlanInfo (teachingPlanInfoId, majorName, yearOfEntry, courseCount, educationSystem, minimumCredits) values
@@ -59,7 +46,8 @@
              #{course.totalTheoryHours},
              #{course.totalPracticeHours})
         </foreach>
-        ON DUPLICATE KEY UPDATE courseId = courseId;
+        ON DUPLICATE KEY UPDATE
+            courseOwnershipName=values(courseOwnershipName)
     </insert>
     <insert id="saveTeachingPlanCourseInfoList" parameterType="java.util.List">
         INSERT INTO TeachingPlanCourseInfo (teachingPlanCourseInfoId, courseId, teachingPlanInfoId, suggestedYear, suggestedTerm, coreCourseFlag)

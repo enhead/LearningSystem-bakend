@@ -11,12 +11,12 @@ drop database if exists IntelligentSystem;
  */
 create schema IntelligentSystem;
 use IntelligentSystem;
-CREATE TABLE User
-(
+CREATE TABLE User(
     accountId VARCHAR(50) COMMENT '账号，对于学生使用学号',
     username  VARCHAR(50) UNIQUE COMMENT '用户名，后续可用于登录，具备唯一约束',
     password  VARCHAR(50) COMMENT '密码',
     role      CHAR(1) COMMENT '角色：''1''表示学生，''2''表示教学管理人员',
+    avatar    varchar(1000) COMMENT '头像',
     PRIMARY KEY (accountId,role)
 );
 
@@ -62,6 +62,7 @@ CREATE TABLE Course (
 
 -- (课表能查)(发现会有点问题，实践课记录不了)
 -- 最终打算大部分字段：在教学执行计划的课程信息中查，然后课程归属在成绩表中查
+-- 突然发现课程归属只有选修有
 # TODO 待解决：就是课程归属这个字段，目前就发现只有课表能查，并且这个字段对后面的功能也只有选修才用得到，其他的还用不到，可能要考虑删掉了
 
 
@@ -156,7 +157,8 @@ CREATE INDEX idx_teachingClassId ON TeachingClassSchedule (teachingClassId);
 CREATE INDEX idx_majorName ON TeachingPlanInfo (majorName, yearOfEntry);
 CREATE INDEX idx_teachingPlanInfoId ON TeachingPlanCourseInfo (teachingPlanInfoId);
 
-insert into User values ('202222450342','wawu','123456','1');
+insert into User values ('202222450342','wawu','123456','1','https://tse4-mm.cn.bing.net/th/id/OIP-C.8g0xLAm3y149ITMopaqEPAHaEK?w=303&h=180&c=7&r=0&o=5&dpr=2.2&pid=1.7');
+insert into User values ('202222450339','walnut','123456','1','https://pic.baike.soso.com/p/20110814/20110814172427-1918516493.jpg');
 
 -- 测试
 # create table test(

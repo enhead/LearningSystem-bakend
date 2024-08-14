@@ -220,6 +220,7 @@ public class StudentServiceImpl implements StudentService {
      */
     @Override
     public void huebImportCourseGradeOfStudent(String huebCookie,String schoolYear, String term) throws IOException {
+
         //获取到当前的课表
         List<HuebCourseGradeOfStudentJsonConvert> huebCourseGradeOfStudentJsonConvertList = huebUtil.getHuebCourseGradeOfStudentJsonConvertList(huebCookie,null,null);
 
@@ -227,6 +228,8 @@ public class StudentServiceImpl implements StudentService {
         List<TeachingClass> teachingClassList = new ArrayList<>();
         // 用于存储 Enrollment 实体类的列表
         List<Enrollment> enrollmentList = new ArrayList<>();
+        // 用于存储 Course 实体类的列表
+        List<Course> courseList = new ArrayList<>();
 
         //将河北经贸大学的成绩信息转存到数据库中
         for (HuebCourseGradeOfStudentJsonConvert huebCourseScheduleOfStudentJsonConvert:huebCourseGradeOfStudentJsonConvertList){
@@ -239,11 +242,17 @@ public class StudentServiceImpl implements StudentService {
             Enrollment enrollment = new Enrollment();
             BeanUtils.copyProperties(huebCourseScheduleOfStudentJsonConvert,enrollment);
             enrollmentList.add(enrollment);
+
+            //课程
+            Course course = new Course();
+            BeanUtils.copyProperties(huebCourseScheduleOfStudentJsonConvert,course);
+            courseList.add(course);
         }
 
         // 将列表存到数据库中
         studentMapper.saveTeachingClassList(teachingClassList);
         studentMapper.saveEnrollmentList(enrollmentList);
+        studentMapper.saveCourseList(courseList);
 
     }
 
@@ -348,8 +357,8 @@ public class StudentServiceImpl implements StudentService {
      */
     @Override
     public MajorTeachingPlanInfoVO getMajorTeachingPlanInfo() {
-        String studentId= BaseContext.getCurrentId();
-
+        String studentId=BaseContext.getCurrentId();
+        log.info(studentId);
         TeachingPlanInfo teachingPlanInfo=studentMapper.getTeachingPlanInfoByStudentId(studentId);
 
         List<TeachingPlanCourseInfoVO> teachingPlanCourseInfoVOList=studentMapper.getTeachingPlanCourseInfoVOByTeachingPlanInfoId(teachingPlanInfo.getTeachingPlanInfoId());
