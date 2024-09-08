@@ -50,8 +50,8 @@
         <guava>31.0.1-jre</guava>
         <gson>2.8.2</gson>
         <browsermob-core>2.1.5</browsermob-core>
-
         <jakcson>2.13.3</jakcson>
+        <oapi>release-V4-2.0.0</oapi>
     </properties>
 
 
@@ -191,6 +191,12 @@
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
                 <version>${jakcson}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>cn.bigmodel.openapi</groupId>
+                <artifactId>oapi-java-sdk</artifactId>
+                <version>${oapi}</version>
             </dependency>
 
         </dependencies>
