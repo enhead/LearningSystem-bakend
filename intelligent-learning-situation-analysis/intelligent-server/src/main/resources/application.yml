@@ -4,6 +4,11 @@ server:
 spring:
   profiles:
     active: dev
+  mvc:
+    # URL响应地址（Springboot默认为/**)
+    static-path-pattern: /**
+
+
   main:
     allow-circular-references: true
   datasource:
@@ -45,8 +50,8 @@ intelligent:
     admin-token-name: token
   #当前的学年和学期，这里其实可以不放在这里，只是放在这里更简单一点
   college:
-    now-school-year: 2023
-    now-term: 12 #在hueb中   "12"表示下学期；"3"表示上学期
+    now-school-year: 2024
+    now-term: 3 #在hueb中   "12"表示下学期；"3"表示上学期
       # TODO 尝试：优化：这里原计划使用:"1"表示下学期；"2"表示上学期
         # 想着用枚举类或者映射或者fastjson的Deserializer,但是感觉效果都不是特别理想，主要是因为两个方向的映射都会用到
         # 这里后续是打算用的是fastjson的Deserializer进行映射的转换，但是这里全局参数就先不动他了
@@ -59,6 +64,21 @@ intelligent:
     accessKeyId: LTAI5tL78hvtT2xBRnfWzxMb
     accessKeySecret: cWIeRdcm55f6eoPxKWh7WROZ4OXxDk
     bucketName: tlias-web-wawu
+
+  #配置yolov5已经摄像头的配置：
+  camera-yolo:
+    anaconda-environment-name: ${intelligent.camera-yolo.anaconda-environment-name}
+    detect-python-location: ${intelligent.camera-yolo.detect-python-location}
+    detect-person-weights: ${intelligent.camera-yolo.detect-person-weights}
+    detect-class-weights: ${intelligent.camera-yolo.detect-class-weights}
+    project-output-path: ${intelligent.camera-yolo.project-output-path}
+    detect-result-name: ${intelligent.camera-yolo.detect-result-name}
+    capture-image-dir: ${intelligent.camera-yolo.capture-image-dir}
+    capture-period: ${intelligent.camera-yolo.capture-period}
+    project-save-static-base-location: ${intelligent.camera-yolo.project-save-images-location}
+
+
+
 #selenium和proxy相关配置项
 webdriver:
   chrome:

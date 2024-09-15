@@ -36,8 +36,9 @@ public class TeachingPlanCourseInfoVO implements Serializable {
     @ApiModelProperty(value = "课程类别名称")
     private String courseCategoryName;
 
-    @ApiModelProperty(value = "课程归属名称")
-    private String courseOwnershipName;
+//    @ApiModelProperty(value = "课程归属名称")
+//    private String courseOwnershipName;
+    //这里后续发现只有任选才有，必修和限选都美哟
 
     @ApiModelProperty(value = "实验总学时")
     private Integer totalLabHours;

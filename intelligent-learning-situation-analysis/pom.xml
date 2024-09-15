@@ -52,6 +52,7 @@
         <browsermob-core>2.1.5</browsermob-core>
         <jakcson>2.13.3</jakcson>
         <oapi>release-V4-2.0.0</oapi>
+        <javacv>1.5.6</javacv>
     </properties>
 
 
@@ -197,6 +198,13 @@
                 <groupId>cn.bigmodel.openapi</groupId>
                 <artifactId>oapi-java-sdk</artifactId>
                 <version>${oapi}</version>
+            </dependency>
+
+            <!--控制摄像头，获取帧-->
+            <dependency>
+                <groupId>org.bytedeco</groupId>
+                <artifactId>javacv-platform</artifactId>
+                <version>${javacv}</version>
             </dependency>
 
         </dependencies>

@@ -156,7 +156,7 @@ public class HuebUtil {
         //TODO 未解决：无法重复抓包同一个页面
         // 这里不知道为什么总是爆出Caught an exception on ProxyToServerConnection的异常
         // 解决：如果发现是同一个页面先换成别的页面在换回来
-        log.info(webDriver.getCurrentUrl());
+//        log.info(webDriver.getCurrentUrl());
         if (webDriver.getCurrentUrl().startsWith(HuebUrlConstant.LOGIN_URL)) {
 //            log.info(webDriver.getCurrentUrl());
 //            webDriver.get("https://example.com/");
@@ -248,7 +248,7 @@ public class HuebUtil {
      * @param captcha:验证码
      * @return : 河北经贸大学的cookie信息
      */
-    public String getCookies(String studentId,String password,String captcha)  {
+    public String getCookies(String studentId,String password,String captcha){
         log.info("正在填入账号信息...");
         //定位到账号密码验证码
         WebElement captchaWebElement=webDriver.findElement(new By.ByXPath(HuebLoginFormXpathConstant.CAPTCHA_XPATH));
@@ -265,6 +265,11 @@ public class HuebUtil {
         WebElement submitWebElement = webDriver.findElement(new By.ByXPath(HuebLoginFormXpathConstant.SUBMIT_XPATH));
                                         //(new By.ByXPath("//*[@id=\"login_submit\"]"));
         submitWebElement.click();
+        try {
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         webDriver.get(HuebUrlConstant.EDUCATIONA_ADMINISTRATION_MANAGEMENT_SYSTEM);
 
         return changeCoookies();

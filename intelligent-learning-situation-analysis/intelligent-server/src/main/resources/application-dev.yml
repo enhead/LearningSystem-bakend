@@ -5,4 +5,17 @@ intelligent:
     port: 3306
     database: intelligentsystem
     username: root
-    password: 20041027Djs
+    password: 123456
+  camera-yolo:
+    anaconda-environment-name: pytorch_test # 所配置conda环境名
+    detect-python-location: yolov5/detect.py # detect.py所在的位置
+    detect-person-weights: yolov5/weights/crowdhuman_vbody_yolov5m.pt # 人数检测权重文件所在位置
+    detect-class-weights: yolov5/weights/exp26/weights/best.pt # 课堂检测文件所在位置
+    #    project-output-path: src/main/resources/static/images/yolo # 检测结果保存的路径
+    project-output-path: intelligent-learning-situation-analysis/intelligent-server/target/classes/static/images/yolo
+    detect-result-name: result # 最后识别结果保存的文件夹（最终是放在：#{project-output-path}/#{detect-result-name}）
+    #    capture-image-dir: src/main/resources/static/images/yolo/CameraCapture/ # 抓拍图片保存路径
+    capture-image-dir: intelligent-learning-situation-analysis/intelligent-server/target/classes/static/images/yolo/CameraCapture/
+    capture-period: 5 # 这里单位默认是s,5s截次图识别
+    #    project-save-static-base-location: src/main/resources/static
+    project-save-static-base-location: intelligent-learning-situation-analysis/intelligent-server/target/classes

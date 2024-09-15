@@ -54,4 +54,7 @@ public class StudentCourseGradeVO implements Serializable {
 
     @ApiModelProperty("课程类别名称")
     private String courseCategoryName;
+
+    @ApiModelProperty("课程归属名称，本字段只有任选课有")
+    private String courseOwnershipName;
 }

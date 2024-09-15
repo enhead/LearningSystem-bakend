@@ -3,12 +3,7 @@ package com.ruanxie.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.ruanxie.context.BaseContext;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.annotation.JSONField;
-import com.alibaba.fastjson.serializer.SerializeConfig;
-import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ruanxie.context.BaseContext;
 import com.ruanxie.dto.QueryModel;
 import com.ruanxie.dto.student.StudentGetCourseGradeDTO;
 import com.ruanxie.dto.student.StudentHuebImportDTO;
@@ -57,7 +52,7 @@ public class StudentServiceImpl implements StudentService {
      */
     @Override
     public String getHuebCookie(StudentHuebImportDTO studentHuebImportDTO) {
-        String huebCookie = huebUtil.getCookies(studentHuebImportDTO.getStudentId(), studentHuebImportDTO.getPassword(), studentHuebImportDTO.getCaptcha());
+        String huebCookie = huebUtil.getCookies(studentHuebImportDTO.getAccountId(), studentHuebImportDTO.getPassword(), studentHuebImportDTO.getCaptcha());
 
         return huebCookie;
     }
@@ -89,6 +84,8 @@ public class StudentServiceImpl implements StudentService {
 
         //导入学生所有的成绩信息
         huebImportCourseGradeOfStudent(huebCookie,null,null);
+            //TODO 可以优化：更新完一次后，只请求当前学年
+            //      这里只要不是很有必要，影响不是特别大
     }
 
     /**
