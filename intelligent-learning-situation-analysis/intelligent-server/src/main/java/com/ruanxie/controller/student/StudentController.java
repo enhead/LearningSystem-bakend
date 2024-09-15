@@ -95,7 +95,7 @@ public class StudentController {
      * @param studentGetCourseGradeDTO
      * @return
      */
-    @GetMapping("/getCourseGrade")
+    @PostMapping("/getCourseGrade")
     @ApiOperation("查询学生成绩")
     public Result< PageResult > getCourseGrade(@RequestBody StudentGetCourseGradeDTO studentGetCourseGradeDTO){
         log.info("查询学生成绩，参数为：{}",studentGetCourseGradeDTO);

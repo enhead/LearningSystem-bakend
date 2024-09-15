@@ -148,7 +148,7 @@
             Course.courseNature,
             Course.courseType,
             Course.courseCategoryName,
-            Course.courseOwnershipName,
+            # Course.courseOwnershipName, # 这里只有任选有，发现没有必要
             Course.totalLabHours,
             Course.totalTheoryHours,
             Course.totalPracticeHours
@@ -192,7 +192,8 @@
         Course.credit,
         Course.courseNature,
         Course.courseType,
-        Course.courseCategoryName
+        Course.courseCategoryName,
+        Course.courseOwnershipName
         FROM
             (<include refid="getEnrollmentByStudentIdAndSchoolYearAndTerm"/>) Enrollment
         JOIN Teachingclass

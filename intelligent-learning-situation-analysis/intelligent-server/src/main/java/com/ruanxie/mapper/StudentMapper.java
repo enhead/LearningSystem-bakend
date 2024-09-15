@@ -1,7 +1,6 @@
 package com.ruanxie.mapper;
 
 import com.github.pagehelper.Page;
-import com.ruanxie.dto.student.StudentGetCourseGradeDTO;
 import com.ruanxie.entity.*;
 import com.ruanxie.entity.Course;
 import com.ruanxie.entity.Student;

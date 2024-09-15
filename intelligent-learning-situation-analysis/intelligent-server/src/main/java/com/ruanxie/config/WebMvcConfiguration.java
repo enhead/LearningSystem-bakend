@@ -84,6 +84,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         log.info("开始设置静态资源映射...");
         registry.addResourceHandler("/doc.html").addResourceLocations("classpath:/META-INF/resources/");
         registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
+        registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/");
     }
 
     //selenium和proxy相关IOC容器
@@ -151,6 +152,7 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         // 加载资源文件
         org.springframework.core.io.Resource resource = resourceLoader.getResource(webDriverProperties.getChrome().getDriverPath());
         String chromeDriverPath = resource.getFile().getAbsolutePath();
+//        log.info(chromeDriverPath);
 //        String browserURL="C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe";
         // 设置 Microsoft Edge WebDriver 的路径（环境变量中）
         String browserDriver= WebDriverConstant.WEBDRIVER_CHROME_DRIVER;
@@ -260,5 +262,6 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
     public CloseableHttpClient closeableHttpClient(){
         return HttpClients.createDefault();
     }
+
 
 }

@@ -26,8 +26,9 @@ public class AiController {
     @ApiOperation("ai智能问答")
     public Result<String> ai(@RequestBody String question) {
         System.setProperty("org.slf4j.simpleLogger.logFile", "System.out");
-        System.out.println(aiService.testSseInvoke(question));
+//        System.out.println(aiService.testSseInvoke(question));
         String result=aiService.testSseInvoke(question);
+        log.info("问题：{}/n答案：{}",question,result);
         return Result.success(result);
     }
 }
