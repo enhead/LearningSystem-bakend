@@ -175,4 +175,14 @@ insert into User values ('202222450619','heo','123456','1','https://profile-avat
 #);
 
 
-# TODO 代做：加表，到课率、抬头率、作业完成情况
+# TODO 待做：加表，到课率、抬头率、作业完成情况
+CREATE TABLE ClassDetect(
+    studentId       varchar(50) COMMENT '学号',
+    detectBegin     DATETIME    COMMENT '检测开始时间',
+    detectEnd       DATETIME    COMMENT '检测结束时间',
+    bowCount        INT         COMMENT '低头次数',
+    writeCount      INT         COMMENT '写字次数',
+    listenCount     INT         COMMENT '听讲次数',
+    distractCount   INT         COMMENT '分心次数',
+    readCount       INT         COMMENT '阅读次数'
+);

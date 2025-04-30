@@ -6,6 +6,7 @@ intelligent:
     database: intelligentsystem
     username: root
     password: 123456
+  # TODO 待优化：看看这里的路径，跟demo差很大
   camera-yolo:
     anaconda-environment-name: pytorch_test # 所配置conda环境名
     detect-python-location: yolov5/detect.py # detect.py所在的位置
@@ -16,6 +17,12 @@ intelligent:
     detect-result-name: result # 最后识别结果保存的文件夹（最终是放在：#{project-output-path}/#{detect-result-name}）
     #    capture-image-dir: src/main/resources/static/images/yolo/CameraCapture/ # 抓拍图片保存路径
     capture-image-dir: intelligent-learning-situation-analysis/intelligent-server/target/classes/static/images/yolo/CameraCapture/
-    capture-period: 5 # 这里单位默认是s,5s截次图识别
+    capture-period: 10 # 这里单位默认是s,5s截次图识别
     #    project-save-static-base-location: src/main/resources/static
     project-save-static-base-location: intelligent-learning-situation-analysis/intelligent-server/target/classes
+  # 百度智能云相关api
+  baidu-api:
+    API-Key: 1LDZpymQOER0LAegFERjjJIU
+    Secret-Key: DtByQ7aLnBYzUuJiEFrhEXIw3ptU97nU
+    access-token: 24.be995a47bd7f79661194989b839919f2.2592000.1732177183.282335-115621120 # 这里有的接口需要(有效期为30天)
+    class-detection-group-id-list: group1 # 课堂监测使用的人脸库中的用户组

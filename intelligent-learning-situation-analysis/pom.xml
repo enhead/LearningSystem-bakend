@@ -53,6 +53,7 @@
         <jakcson>2.13.3</jakcson>
         <oapi>release-V4-2.0.0</oapi>
         <javacv>1.5.6</javacv>
+        <kotlinx-coroutines-debug>1.6.4</kotlinx-coroutines-debug>
     </properties>
 
 
@@ -205,6 +206,14 @@
                 <groupId>org.bytedeco</groupId>
                 <artifactId>javacv-platform</artifactId>
                 <version>${javacv}</version>
+            </dependency>
+
+            <!--无法debug，需要添加这个依赖-->
+            <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-coroutines-debug</artifactId>
+                <version>${kotlinx-coroutines-debug}</version>
+                <scope>runtime</scope>
             </dependency>
 
         </dependencies>

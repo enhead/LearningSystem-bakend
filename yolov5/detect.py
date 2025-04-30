@@ -259,13 +259,30 @@ def run(
 
                     if save_csv:
                         write_to_csv(p.name, label, confidence_str)
+# 这里是原来的
+#
+#                     if save_txt:  # Write to file
+#                         xywh = (xyxy2xywh(torch.tensor(xyxy).view(1, 4)) / gn).view(-1).tolist()  # normalized xywh
+#                         line = (cls, *xywh, conf) if save_conf else (cls, *xywh)  # labels format
+#                         with open(f"{txt_path}.txt", "a") as f:
+#                             f.write(("%g " * len(line)).rstrip() % line + "\n")
 
+
+# # TODO 直接输出标签结果
+# ###     更改后的    ###
+                    # 原来的，这里修改一下
+                        # 这里是一个张量类型，可以去了解下，这里用的语法直接就借助gpt了
+                    xywh = (xyxy2xywh(torch.tensor(xyxy).view(1, 4)) / gn).view(-1).tolist()  # normalized xywh
+                    # 2. 输出类型下标
+                    line = (cls, *xywh, conf) if save_conf else (cls, *xywh)  # labels format
+                    print("label: " + ("%g " * len(line)).rstrip() % line)  # pring会自动换行的
+                    # 1. 换成了输出具体的类型名了
+                    # line = (names[int(cls.item())], *xywh, conf) if save_conf else (names[int(cls.item())], *xywh)
+                    # print("label: " + ("%s " * len(line)).rstrip() % line)  # pring会自动换行的
                     if save_txt:  # Write to file
-                        xywh = (xyxy2xywh(torch.tensor(xyxy).view(1, 4)) / gn).view(-1).tolist()  # normalized xywh
-                        line = (cls, *xywh, conf) if save_conf else (cls, *xywh)  # labels format
                         with open(f"{txt_path}.txt", "a") as f:
                             f.write(("%g " * len(line)).rstrip() % line + "\n")
-
+# ###     结束    ###
                     if save_img or save_crop or view_img:  # Add bbox to image
                         c = int(cls)  # integer class
                         label = None if hide_labels else (names[c] if hide_conf else f"{names[c]} {conf:.2f}")
@@ -304,10 +321,11 @@ def run(
 
         # Print time (inference-only)
         LOGGER.info(f"{s}{'' if len(det) else '(no detections), '}{dt[1].dt * 1E3:.1f}ms") # TODO 这里有输出结果
+        # LOGGER.info(s)
 
     # Print results
     t = tuple(x.t / seen * 1e3 for x in dt)  # speeds per image
-    LOGGER.info(f"Speed: %.1fms pre-process, %.1fms inference, %.1fms NMS per image at shape {(1, 3, *imgsz)}" % t)
+    # LOGGER.info(f"Speed: %.1fms pre-process, %.1fms inference, %.1fms NMS per image at shape {(1, 3, *imgsz)}" % t)
     if save_txt or save_img:
         s = f"\n{len(list(save_dir.glob('labels/*.txt')))} labels saved to {save_dir / 'labels'}" if save_txt else ""
         LOGGER.info(f"Results saved to {colorstr('bold', save_dir)}{s}")

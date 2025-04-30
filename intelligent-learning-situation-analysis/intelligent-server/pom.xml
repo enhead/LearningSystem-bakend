@@ -165,6 +165,12 @@
             <groupId>cn.bigmodel.openapi</groupId>
             <artifactId>oapi-java-sdk</artifactId>
         </dependency>
+
+        <!--无法debug，需要添加这个依赖-->
+        <dependency>
+            <groupId>org.jetbrains.kotlinx</groupId>
+            <artifactId>kotlinx-coroutines-debug</artifactId>
+        </dependency>
     </dependencies>
 
     <!--dependencyManagement本模块不进行版本管理，统一交给父模块-->

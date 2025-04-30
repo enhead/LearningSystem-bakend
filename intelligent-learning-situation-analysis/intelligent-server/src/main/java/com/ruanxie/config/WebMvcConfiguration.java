@@ -179,11 +179,11 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         //开启一个浏览器对象
         //TODO 选择：下面这条语句是谷歌的，感觉可以通过简单工厂再配置文件中选择
         //          如果使用的是edge代码还没完成完善好
-//        WebDriver webDriver=new ChromeDriver(chromeOptions);
+        WebDriver webDriver=new ChromeDriver(chromeOptions);
 
         //服啦，用edge更快
         //        System.setProperty("webdriver.edge.driver","C:\\Users\\wuyihan\\Desktop\\current_project\\LeaningSystem\\LeaningSystem-bakend\\intelligent-learning-situation-analysis\\intelligent-server\\src\\main\\resources\\chromedriver-win64\\chromedriver.exe");
-        WebDriver webDriver=new EdgeDriver(chromeOptions);
+//        WebDriver webDriver=new EdgeDriver(chromeOptions);
         return webDriver;
     }
 

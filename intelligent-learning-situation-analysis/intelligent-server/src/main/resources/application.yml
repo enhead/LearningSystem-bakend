@@ -76,6 +76,12 @@ intelligent:
     capture-image-dir: ${intelligent.camera-yolo.capture-image-dir}
     capture-period: ${intelligent.camera-yolo.capture-period}
     project-save-static-base-location: ${intelligent.camera-yolo.project-save-images-location}
+  #配置百度智能云
+  baidu-api:
+    API-Key: ${test.baidu-api.API-Key}
+    Secret-Key: ${test.baidu-api.Secret-Key}
+    access-token: ${test.baidu-api.access-token}
+    class-detection-group-id-list: ${test.baidu-api.class-detection-group-id-list}
 
 
 
