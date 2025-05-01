@@ -1,0 +1,32 @@
+# YOLOv5 weights
+yolov5/weights/
+yolov5/runs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Large files
+*.pt
+*.pth
+*.weights
+*.onnx
+
+# Browser drivers
+intelligent-learning-situation-analysis/intelligent-server/src/main/resources/chromedriver-win64/
+intelligent-learning-situation-analysis/intelligent-server/src/main/resources/edgedriver_win64/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+*.ipynb
+
+# Temporary files
+*.tmp
+*.temp 
