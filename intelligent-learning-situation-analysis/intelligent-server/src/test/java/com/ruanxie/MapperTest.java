@@ -17,5 +17,6 @@ public class MapperTest {
     public void test_getCourseGradeOfStudent(){
         List<StudentCourseGradeVO> courseGradeOfStudentList = studentMapper.getCourseGradeOfStudent("202222450342", "2023", "1", null);
         System.out.println(courseGradeOfStudentList);
+        System.out.println("测试git");
     }
 }
