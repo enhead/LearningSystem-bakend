@@ -6,7 +6,8 @@ import py2neo
 
 # g = Graph("http://localhost:7474", auth=("neo4j", "Shw25763189"))
 # g = Graph("http://localhost:7474", auth=("neo4j", "123456"))
-g = Graph("http://localhost:7474", auth=("ruanxie", "123456")) # 这里我切换了下数据库
+# g = Graph("http://localhost:7474", auth=("ruanxie", "123456")) # 这里我切换了下数据库
+g = Graph("http://localhost:7474", auth=("ruanxie", "123456"))
 # 创建config以及db.cfg用来存储信息
 # 创建实体
 with open('课程知识图谱数据/实体节点/专业.csv', 'r', encoding='ANSI') as f:

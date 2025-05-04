@@ -160,7 +160,7 @@ CREATE INDEX idx_teachingPlanInfoId ON TeachingPlanCourseInfo (teachingPlanInfoI
 
 insert into User values ('202222450342','wawu','123456','1','https://tse4-mm.cn.bing.net/th/id/OIP-C.8g0xLAm3y149ITMopaqEPAHaEK?w=303&h=180&c=7&r=0&o=5&dpr=2.2&pid=1.7');
 insert into User values ('202222450339','walnut','123456','1','https://pic.baike.soso.com/p/20110814/20110814172427-1918516493.jpg');
-insert into User values ('202222450619','heo','123456','1','https://profile-avatar.csdnimg.cn/91d4e23bbb0947bcb77ab8d03a159b97_xiugonghao.jpg!1')
+insert into User values ('202222450619','heo','123456','1','https://profile-avatar.csdnimg.cn/91d4e23bbb0947bcb77ab8d03a159b97_xiugonghao.jpg!1');
 
 -- 测试
 # create table test(
