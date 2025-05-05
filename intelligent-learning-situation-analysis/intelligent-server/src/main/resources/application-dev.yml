@@ -17,7 +17,7 @@ intelligent:
     detect-result-name: result # 最后识别结果保存的文件夹（最终是放在：#{project-output-path}/#{detect-result-name}）
     #    capture-image-dir: src/main/resources/static/images/yolo/CameraCapture/ # 抓拍图片保存路径
     capture-image-dir: intelligent-learning-situation-analysis/intelligent-server/target/classes/static/images/yolo/CameraCapture/
-    capture-period: 10 # 这里单位默认是s,5s截次图识别
+    capture-period: 5 # 这里单位默认是s,5s截次图识别
     #    project-save-static-base-location: src/main/resources/static
     project-save-static-base-location: intelligent-learning-situation-analysis/intelligent-server/target/classes
   # 百度智能云相关api

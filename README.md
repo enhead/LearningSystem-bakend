@@ -1,12 +1,17 @@
 # LearningSystem 后端项目
 
 > 完整项目：https://gitee.com/enhead/learning-system
+> 此处只跑通后端
 
 ## 子项目简介
 
+
 LearningSystem-backend 是基于Spring Boot、Flask与YOLO目标检测模型构建的智能化教育管理后端系统，采用模块化设计整合三大子系统：
+
 1）**智能学习情境分析及基础业务系统**通过Spring Boot实现学生教务数据采集、清洗与多维度可视化分析，结合实时WebSocket通信进行课堂行为监测；
+
 2）**课程知识图谱系统**运用BERT-BiLSTM-CRF模型完成知识抽取与融合，使用Neo4j图数据库存储知识图谱，并通过Flask搭建的问答服务实现知识推理与外部知识库扩展；
+
 3）**YOLO行为检测模块**针对课堂场景优化目标检测算法，实现学生行为动态追踪。
 各模块通过RESTful API协同工作，为前端提供实时数据接口与智能决策支持，构建教育数字孪生体的后端技术。
 
